@@ -14,7 +14,7 @@ trôi khái niệm.
 \item Bản tin cảnh báo lừa đảo công khai của cơ quan chức năng: \TODO{liệt kê cụ thể các trang/cơ quan và giai đoạn}.
 \item Báo chí trích dẫn nguyên văn tin nhắn lừa đảo/quảng cáo: \TODO{liệt kê}.
 \item Tin nhắn do tình nguyện viên đóng góp \textbf{có phiếu đồng ý bằng văn bản}
-(\texttt{2\_bao\_cao\_nop/docs/phieu\_dong\_y.md}): người đóng góp tự chọn tin (cả tin hợp lệ, quảng cáo, lừa đảo).
+(\path{2_bao_cao_nop/docs/phieu_dong_y.md}): người đóng góp tự chọn tin (cả tin hợp lệ, quảng cáo, lừa đảo).
 \end{enumerate}
 \paragraph{Tuân thủ đạo đức và pháp lý.} Chỉ sao chép văn bản tin nhắn được công bố công khai; tôn trọng
 điều khoản sử dụng, \texttt{robots.txt} và giới hạn tần suất của nguồn (thu thập thủ công hoặc bán tự
@@ -33,7 +33,7 @@ liên tiếp hoặc còn $\ge6$ chữ số được gắn cờ \texttt{needs\_re
 lưu; bản thô bị xóa ngay sau đó. \TODO{số tin bị gắn cờ, số tin phải sửa tay}.
 
 \section{Gán nhãn}\label{sec:D-label}
-Hướng dẫn gán nhãn (\texttt{2\_bao\_cao\_nop/docs/huong\_dan\_gan\_nhan.md}) gồm định nghĩa, dấu hiệu, quy tắc phân
+Hướng dẫn gán nhãn (\path{2_bao_cao_nop/docs/huong_dan_gan_nhan.md}) gồm định nghĩa, dấu hiệu, quy tắc phân
 định ca khó (ví dụ: tin có yêu cầu cung cấp OTP/chuyển tiền cho bên thứ ba luôn là \texttt{lua\_dao};
 tin OTP thật cảnh báo ``không cung cấp mã cho ai'' là \texttt{hop\_le}) và ví dụ cho từng lớp.
 Ít nhất 20\% dữ liệu (lấy mẫu phân tầng theo nguồn) được hai thành viên gán \emph{độc lập}. Mức đồng
@@ -41,7 +41,7 @@ thuận đo bằng hệ số Cohen~\cite{cohen}
 \[
 \kappa=\frac{p_o-p_e}{1-p_e},\qquad p_o=\frac1n\sum_kM_{kk},\quad p_e=\sum_k\frac{M_{k\cdot}}n\cdot\frac{M_{\cdot k}}n,
 \]
-với $M$ là ma trận đồng thuận; khoảng tin cậy 95\% bằng bootstrap 2000 lần (\texttt{partD/labeling.py}).
+với $M$ là ma trận đồng thuận; khoảng tin cậy 95\% bằng bootstrap 2000 lần (\path{partD/labeling.py}).
 Các tin bất đồng do người thứ ba phân xử; quy tắc mới được bổ sung vào hướng dẫn.
 
 \IfFileExists{generated/D_kappa.tex}{\input{generated/D_kappa.tex}}{%
@@ -58,7 +58,7 @@ Số tin phải phân xử & \TODO{\dots}\\\bottomrule
 \end{table}}
 
 \section{Tiền xử lý và đặc trưng}
-\texttt{partD/text\_norm.py} thực hiện tuần tự:
+\path{partD/text_norm.py} thực hiện tuần tự:
 \begin{enumerate}[nosep]
 \item Chuẩn hóa Unicode NFC (dữ liệu gõ trên các bàn phím khác nhau có thể ở dạng tổ hợp NFD).
 \item Chuẩn hóa vị trí dấu thanh của vần mở \emph{oa, oe, uy}: ``hoà/hòa'', ``thuỷ/thủy'', ``khoẻ/khỏe''
@@ -125,22 +125,22 @@ quyết định argmax và quyết định Bayes.
 \end{enumerate}
 
 \section{Kết quả}\label{sec:D-results}
-\IfFileExists{generated/D_main.tex}{}{\TODO{Chạy \texttt{python partD/train\_eval.py --data data/messages.csv --tag real}
-rồi \texttt{python partD/make\_tex\_tables.py --tag real}: các bảng trong chương này tự điền số.}}
+\IfFileExists{generated/D_main.tex}{}{\TODO{chạy \path{run_all.ps1} (hoặc \path{run_all.sh}) với dữ liệu thật
+\path{data/messages.csv}: các bảng trong chương này tự điền số.}}
 
 \IfFileExists{generated/D_main.tex}{\input{generated/D_main.tex}}{%
-\begin{table}[H]\centering\small
-\begin{tabular}{lccc}\toprule
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{p{4.6cm}ccc}\toprule
 & LR-softmax (Phần A) & Naive Bayes & SVM tuyến tính\\\midrule
-Siêu tham số chọn & $\lambda=$\TODO{} & $\alpha=$\TODO{} & $C=$\TODO{}\\
-F1 macro kiểm định (5 phần gập) & \TODO{TB $\pm$ ĐLC} & \TODO{} & \TODO{}\\
-F1 macro kiểm tra [KTC 95\%] & \TODO{} & \TODO{} & \TODO{}\\
-Recall lừa đảo @ FPR 1\% & \TODO{} & \TODO{} & \TODO{}\\
-Recall lừa đảo @ FPR 5\% & \TODO{} & \TODO{} & \TODO{}\\
-ECE trước / sau hiệu chuẩn & \TODO{} & \TODO{} & \TODO{}\\
-Nhiệt độ $T$ & \TODO{} & \TODO{} & \TODO{}\\
-Log-loss sau hiệu chuẩn & \TODO{} & \TODO{} & \TODO{}\\
-Chi phí kỳ vọng: argmax / Bayes & \TODO{} & \TODO{} & \TODO{}\\\bottomrule
+Siêu tham số chọn & $\lambda=$\textcolor{red}{--} & $\alpha=$\textcolor{red}{--} & $C=$\textcolor{red}{--}\\
+F1 macro kiểm định (5 phần gập) & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+F1 macro kiểm tra [KTC 95\%] & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+Recall lừa đảo @ FPR 1\% & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+Recall lừa đảo @ FPR 5\% & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+ECE trước / sau hiệu chuẩn & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+Nhiệt độ $T$ & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+Log-loss sau hiệu chuẩn & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+Chi phí kỳ vọng: argmax / Bayes & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\\bottomrule
 \end{tabular}
 \caption{So sánh ba mô hình trên tập kiểm tra (tin mới nhất).}\label{tab:D-main}
 \end{table}}
@@ -149,7 +149,7 @@ Chi phí kỳ vọng: argmax / Bayes & \TODO{} & \TODO{} & \TODO{}\\\bottomrule
 
 \begin{figure}[H]\centering
 \IfFileExists{figures/D_eval_real.pdf}{\includegraphics[width=\linewidth]{figures/D_eval_real.pdf}}%
-{\fbox{\parbox{0.9\linewidth}{\centering\TODO{hình \texttt{figures/D\_eval\_real.pdf} sinh tự động khi chạy với dữ liệu thật}}}}
+{\fbox{\parbox{0.9\linewidth}{\centering\TODO{hình \path{figures/D_eval_real.pdf} sinh tự động khi chạy với dữ liệu thật}}}}
 \caption{Trái: biểu đồ độ tin cậy top-label của LR-softmax trước/sau temperature scaling. Giữa: độ tin
 cậy của $\hat p(\texttt{lua\_dao})$ cho ba mô hình. Phải: ma trận nhầm lẫn của quyết định Bayes theo chi phí.}
 \label{fig:D-eval}
@@ -171,13 +171,13 @@ lượng bằng EM từ dữ liệu không nhãn~\cite{saerens}. Đánh giá log
 $\hat p(\texttt{lua\_dao})$ và chi phí kỳ vọng với ngưỡng $0{,}2$.
 
 \IfFileExists{generated/D_shift.tex}{\input{generated/D_shift.tex}}{%
-\begin{table}[H]\centering\small
-\begin{tabular}{clccc}\toprule
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{cp{5.2cm}ccc}\toprule
 $\pi'$ & Cách dùng xác suất & Log-loss & ECE & Chi phí kỳ vọng\\\midrule
-2\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\
-5\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\
-10\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\
-30\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\\bottomrule
+2\% & không điều chỉnh / $\pi'$ đã biết / EM & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+5\% & không điều chỉnh / $\pi'$ đã biết / EM & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+10\% & không điều chỉnh / $\pi'$ đã biết / EM & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\
+30\% & không điều chỉnh / $\pi'$ đã biết / EM & \textcolor{red}{--} & \textcolor{red}{--} & \textcolor{red}{--}\\\bottomrule
 \end{tabular}
 \caption{Hiệu quả của điều chỉnh tỷ lệ lớp (trung bình $\pm$ độ lệch chuẩn qua 5 lần lấy mẫu con).}
 \end{table}}
@@ -193,7 +193,7 @@ trưng theo tương phản $w_{jk}-\frac13\sum_lw_{jl}$.
 ``xác minh'', ``khóa'', ``phí'' cho lớp lừa đảo; ``soạn'', ``tc gửi'' (cú pháp từ chối) cho quảng cáo;
 ``otp'', ``không cung cấp'' cho hợp lệ.}
 
-\TODO{Phân tích $\ge10$ lỗi điển hình từ \texttt{results/partD\_errors\_real.csv}, phân loại nguyên
+\TODO{Phân tích $\ge10$ lỗi điển hình từ \path{results/partD_errors_real.csv}, phân loại nguyên
 nhân: kịch bản lừa đảo mới chưa có trong tập huấn luyện; tin OTP thật bị nhầm; quảng cáo vay tiền
 ``gần lừa đảo''; lỗi chuẩn hóa/che PII; nhãn sai.}
 

@@ -6,11 +6,13 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
 \usepackage{graphicx,booktabs,array,longtable,float,caption,subcaption}
-\usepackage{enumitem,xcolor}
+\usepackage{enumitem,xcolor,makecell}
 \usepackage[unicode=true,colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
 \usepackage{listings}
 \lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single}
 \setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em} % tránh chữ tràn lề khi dòng khó ngắt
+\urlstyle{tt}
 \linespread{1.15}
 
 \newtheorem{theorem}{Định lý}[chapter]
@@ -40,7 +42,7 @@
 
 % Số liệu Phần D sinh tự động bởi 1_ma_nguon/partD/make_tex_tables.py (generated/D_values.tex).
 % \Dval{Ten} in giá trị \DvTen nếu đã có, nếu chưa thì hiện ô đỏ "CẦN ĐIỀN".
-\newcommand{\Dval}[1]{\ifcsname Dv#1\endcsname\csname Dv#1\endcsname\else\TODO{#1}\fi}
+\newcommand{\Dval}[1]{\ifcsname Dv#1\endcsname\csname Dv#1\endcsname\else\textcolor{red}{\textbf{[…]}}\fi}
 \InputIfFileExists{generated/D_values.tex}{}{}
 
 \begin{document}

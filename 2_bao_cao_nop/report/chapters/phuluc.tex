@@ -5,11 +5,13 @@ trong bài tập lớn này.
 \paragraph{Công cụ.} Claude (Anthropic), bản trả phí, sử dụng qua ứng dụng Claude Code trên máy tính của nhóm.
 Nhóm không sử dụng bản AI miễn phí nào.
 
-\paragraph{Phạm vi sử dụng.}
+\paragraph{Phạm vi sử dụng.} Bảng~\ref{tab:ai} liệt kê từng hạng mục: phần AI hỗ trợ và phần nhóm tự thực hiện
+hoặc kiểm tra lại.
+
 \begin{table}[H]\centering\small
-\begin{tabular}{p{3.6cm}p{5.4cm}p{5.4cm}}\toprule
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}}\toprule
 Hạng mục & AI hỗ trợ & Nhóm thực hiện / kiểm tra\\\midrule
-Phần A -- mã nguồn & Soạn bản đầu của thư viện \texttt{src/logreg} (IRLS, softmax, GLM, hiệu chuẩn) và
+Phần A -- mã nguồn & Soạn bản đầu của thư viện \path{src/logreg} (IRLS, softmax, GLM, hiệu chuẩn) và
 kiểm thử tự động & Chạy lại toàn bộ kiểm thử, đối chiếu với thư viện chuẩn (Bảng~\ref{tab:A-compare}),
 đọc hiểu từng hàm\\
 Phần B -- chứng minh & Soạn bản nháp sáu chứng minh & Kiểm tra từng bước suy luận và giả thiết\\
@@ -21,16 +23,16 @@ chạy thí nghiệm trên dữ liệu thật; phân tích kết quả và lỗi
 Báo cáo & Soạn khung và bản nháp văn bản LaTeX & Biên tập, kiểm tra số liệu, viết phần thảo luận\\
 Kho mã nguồn & Hỗ trợ tổ chức thư mục, tập lệnh tái lập & Quản lý kho GitHub\\\bottomrule
 \end{tabular}
-\caption{Phạm vi sử dụng AI tạo sinh và phần việc của nhóm.}
+\caption{Phạm vi sử dụng AI tạo sinh và phần việc của nhóm.}\label{tab:ai}
 \end{table}
 
 \paragraph{Phần không dùng AI.} Dữ liệu Phần D (tin nhắn) do nhóm tự thu thập từ nguồn công khai và từ
 tình nguyện viên có phiếu đồng ý; nhãn do các thành viên gán thủ công theo hướng dẫn. AI không được dùng để
 sinh tin nhắn hay gán nhãn cho bộ dữ liệu dùng trong báo cáo. Bộ dữ liệu demo tổng hợp
-(\texttt{make\_demo\_data.py}) chỉ dùng để kiểm tra chương trình và không xuất hiện trong kết quả.
+(\path{make_demo_data.py}) chỉ dùng để kiểm tra chương trình và không xuất hiện trong kết quả.
 
 \chapter{Thẻ dữ liệu (Datasheet)}\label{app:datasheet}
-Theo khung của Gebru và cộng sự~\cite{gebru}; bản đầy đủ ở \texttt{2\_bao\_cao\_nop/docs/datasheet.md}.
+Theo khung của Gebru và cộng sự~\cite{gebru}; bản đầy đủ ở \path{2_bao_cao_nop/docs/datasheet.md}.
 \begin{description}[style=nextline,nosep]
 \item[Động cơ] Huấn luyện và đánh giá bộ phân loại ba lớp (hợp lệ, quảng cáo rác, lừa đảo) cho tin nhắn
 tiếng Việt; đo khả năng chống trôi khái niệm theo thời gian.
@@ -50,7 +52,7 @@ bộ dữ liệu đã ẩn danh được xóa sau khi kết thúc học phần.
 \end{description}
 
 \chapter{Thẻ mô hình (Model card)}\label{app:modelcard}
-Theo Mitchell và cộng sự~\cite{mitchell}; bản đầy đủ ở \texttt{2\_bao\_cao\_nop/docs/model\_card.md}.
+Theo Mitchell và cộng sự~\cite{mitchell}; bản đầy đủ ở \path{2_bao_cao_nop/docs/model_card.md}.
 \begin{description}[style=nextline,nosep]
 \item[Mô hình] Hồi quy logistic đa lớp chính quy hóa $L_2$ tự cài đặt (Phần A), đặc trưng TF-IDF n-gram từ (1--2)
 và n-gram ký tự (2--5), hiệu chuẩn bằng temperature scaling, quyết định Bayes theo ma trận chi phí

@@ -1,6 +1,6 @@
 \chapter{Phần A -- Phát triển phương pháp và cài đặt}\label{ch:A}
 
-Toàn bộ thuật toán trong chương này được cài đặt từ đầu bằng NumPy trong gói \texttt{src/logreg}
+Toàn bộ thuật toán trong chương này được cài đặt từ đầu bằng NumPy trong gói \path{src/logreg}
 (không gọi bất kỳ hàm huấn luyện dựng sẵn nào); thư viện chuẩn chỉ dùng để đối chiếu
 (mục~\ref{sec:A-compare}).
 
@@ -62,8 +62,10 @@ là $L$-Lipschitz với $L\le\frac12\|X\|_2^2+\lambda$; trường hợp nhị ph
 Bước Newton cho~\eqref{eq:nll} có chính quy hóa là $w^+=w-H^{-1}g$ với $H=X\tp SX+\lambda D$,
 $g=X\tp(p-y)+\lambda Dw$. Biến đổi:
 \[
-w^+ = H^{-1}(Hw-g) = H^{-1}\big(X\tp SXw-X\tp(p-y)\big)
-= (X\tp SX+\lambda D)^{-1}X\tp S\,\underbrace{\big(Xw+S^{-1}(y-p)\big)}_{=:\,\tilde z}.
+\begin{aligned}
+w^+ &= H^{-1}(Hw-g) = H^{-1}\big(X\tp SXw-X\tp(p-y)\big)\\
+&= (X\tp SX+\lambda D)^{-1}X\tp S\,\underbrace{\big(Xw+S^{-1}(y-p)\big)}_{=:\,\tilde z}.
+\end{aligned}
 \]
 Vậy mỗi bước Newton là nghiệm của bài toán bình phương tối thiểu có trọng số (Ridge có trọng số)
 $\min_\beta\sum_i s_i(\tilde z_i-x_i\tp\beta)^2+\lambda\|D\beta\|^2$ với \emph{biến phản hồi làm việc}
@@ -169,7 +171,7 @@ $\frac1n\sum_i(q_i-y_i)^2$ (đa lớp: $\frac1n\sum_i\|q_i-e_{y_i}\|^2$), log-lo
 Murphy~\cite{murphy73} (mục~\ref{sec:C2}).
 
 \section{Lý thuyết quyết định và dịch chuyển tỷ lệ lớp}
-\texttt{src/logreg/decision.py} cài đặt: ngưỡng Bayes $c_{FP}/(c_{FP}+c_{FN})$ (Mệnh đề~\ref{prop:B5});
+\path{src/logreg/decision.py} cài đặt: ngưỡng Bayes $c_{FP}/(c_{FP}+c_{FN})$ (Mệnh đề~\ref{prop:B5});
 quyết định đa lớp $\hat y(x)=\argmin_k\sum_j C_{kj}\Prob(Y=j\mid x)$ cho ma trận chi phí tổng quát;
 điều chỉnh xác suất khi tỷ lệ lớp đổi từ $\pi$ sang $\pi'$ (Mệnh đề~\ref{prop:B6}, dạng đa lớp
 $p'_k(x)\propto p_k(x)\pi'_k/\pi_k$); và thuật toán EM của Saerens và cộng sự~\cite{saerens}
@@ -177,7 +179,7 @@ $p'_k(x)\propto p_k(x)\pi'_k/\pi_k$); và thuật toán EM của Saerens và c�
 $\pi'\leftarrow\frac1n\sum_ip'(x_i;\pi')$.
 
 \section{Kiểm thử và đối chiếu với thư viện chuẩn}\label{sec:A-compare}
-\texttt{tests/test\_partA.py} gồm 15 kiểm thử tự động (tất cả đạt):
+\path{tests/test_partA.py} gồm 15 kiểm thử tự động (tất cả đạt):
 \begin{itemize}[nosep]
 \item gradient của log-hợp lý nhị phân và softmax so với sai phân hữu hạn trung tâm: sai số tương
 đối $<10^{-6}$; Hessian nhị phân so với sai phân của gradient: $<10^{-6}$;
@@ -188,20 +190,21 @@ scikit-learn; GLM ba họ so với statsmodels (hệ số và sai số chuẩn);
 Murphy; tính chất dịch logit của công thức B.6.
 \end{itemize}
 
-\begin{table}[H]\centering\small
-\begin{tabular}{p{3.6cm}p{3.0cm}p{3.0cm}lr}\toprule
-Bài toán & Cài đặt của nhóm & Tham chiếu & Đại lượng & Sai lệch tối đa\\\midrule
-Logistic nhị phân, $\lambda=0$ & IRLS (7 vòng) & sklearn (lbfgs) & hệ số & $2{,}0\cdot10^{-9}$\\
-Logistic nhị phân, $\lambda=1$ & IRLS (6 vòng) & sklearn (lbfgs) & hệ số & $2{,}2\cdot10^{-9}$\\
-Logistic nhị phân, $\lambda=10$ & IRLS (6 vòng) & sklearn (lbfgs) & hệ số & $1{,}6\cdot10^{-9}$\\
-Softmax $K=4$, $\lambda=1$ & GD + Armijo (62 vòng) & SciPy L-BFGS-B & xác suất & $1{,}4\cdot10^{-7}$\\
-Softmax $K=4$, $\lambda=1$ & GD + Armijo & sklearn multinomial & xác suất & $1{,}3\cdot10^{-7}$\\
-GLM Bernoulli & IRLS chung (4 vòng) & statsmodels & hệ số / s.e. & $4{,}4\cdot10^{-13}$ / $3{,}5\cdot10^{-17}$\\
-GLM Poisson & IRLS chung (5 vòng) & statsmodels & hệ số / s.e. & $2{,}9\cdot10^{-12}$ / $2{,}0\cdot10^{-12}$\\
-GLM Gauss & IRLS chung (2 vòng) & statsmodels & hệ số / s.e. & $3{,}3\cdot10^{-16}$ / $2{,}1\cdot10^{-17}$\\
-Platt scaling & IRLS 1 chiều & sklearn & $(A,B)$ & $1{,}2\cdot10^{-10}$\\
-Hồi quy đẳng trương & PAVA & sklearn Isotonic & giá trị khớp & $5{,}6\cdot10^{-17}$\\
-Temperature scaling & Newton theo $u=1/T$ & SciPy \texttt{minimize\_scalar} & $T$ & $5{,}0\cdot10^{-8}$\\\bottomrule
+\begin{table}[H]\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll>{\raggedright\arraybackslash}p{4.3cm}}\toprule
+Bài toán & Cài đặt của nhóm & Tham chiếu & Sai lệch tối đa\\\midrule
+Logistic nhị phân, $\lambda=0$ & IRLS (7 vòng) & scikit-learn & $2{,}0\cdot10^{-9}$ (hệ số)\\
+Logistic nhị phân, $\lambda=1$ & IRLS (6 vòng) & scikit-learn & $2{,}2\cdot10^{-9}$ (hệ số)\\
+Logistic nhị phân, $\lambda=10$ & IRLS (6 vòng) & scikit-learn & $1{,}6\cdot10^{-9}$ (hệ số)\\
+Softmax $K=4$, $\lambda=1$ & GD + Armijo (62 vòng) & SciPy L-BFGS-B & $1{,}4\cdot10^{-7}$ (xác suất)\\
+Softmax $K=4$, $\lambda=1$ & GD + Armijo (62 vòng) & scikit-learn & $1{,}3\cdot10^{-7}$ (xác suất)\\
+GLM Bernoulli & IRLS chung (4 vòng) & statsmodels & $4{,}4\cdot10^{-13}$ (hệ số), $3{,}5\cdot10^{-17}$ (s.e.)\\
+GLM Poisson & IRLS chung (5 vòng) & statsmodels & $2{,}9\cdot10^{-12}$ (hệ số), $2{,}0\cdot10^{-12}$ (s.e.)\\
+GLM Gauss & IRLS chung (2 vòng) & statsmodels & $3{,}3\cdot10^{-16}$ (hệ số), $2{,}1\cdot10^{-17}$ (s.e.)\\
+Platt scaling & IRLS một chiều & scikit-learn & $1{,}2\cdot10^{-10}$ ($A$, $B$)\\
+Hồi quy đẳng trương & PAVA & scikit-learn & $5{,}6\cdot10^{-17}$ (giá trị khớp)\\
+Temperature scaling & Newton theo $u=1/T$ & SciPy & $5{,}0\cdot10^{-8}$ ($T$)\\\bottomrule
 \end{tabular}
 \caption{Đối chiếu với thư viện chuẩn (\texttt{partA/compare\_with\_libs.py}, hạt giống 2026;
 nhị phân $n=2000,d=10$; softmax $n=3000,d=20$; GLM $n=1500,d=4$). Sai lệch của softmax ở mức

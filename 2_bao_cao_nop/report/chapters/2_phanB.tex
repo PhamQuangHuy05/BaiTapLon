@@ -177,8 +177,10 @@ $r(1,x)=c_{FP}(1-\eta(x))$, $r(0,x)=c_{FN}\eta(x)$. Với mọi $h$ và mọi $x
 $r(h(x),x)\ge\min\{r(0,x),r(1,x)\}$, nên $R(h)\ge\E_X\min\{r(0,X),r(1,X)\}$, và cận dưới đạt được
 bởi quy tắc chọn hành động có rủi ro có điều kiện nhỏ hơn tại từng $x$. Ta có
 \[
-r(1,x)\le r(0,x)\iff c_{FP}(1-\eta)\le c_{FN}\eta\iff\eta(c_{FP}+c_{FN})\ge c_{FP}\iff
-\eta(x)\ge\frac{c_{FP}}{c_{FP}+c_{FN}}.
+\begin{aligned}
+r(1,x)\le r(0,x)&\iff c_{FP}(1-\eta)\le c_{FN}\eta\iff\eta(c_{FP}+c_{FN})\ge c_{FP}\\
+&\iff\eta(x)\ge\frac{c_{FP}}{c_{FP}+c_{FN}}.
+\end{aligned}
 \]
 Vậy $h^\star$ tối ưu (tại điểm hòa, hai lựa chọn có cùng rủi ro). Trường hợp $c_{FP}=c_{FN}$ cho
 ngưỡng $1/2$ quen thuộc (xem thêm Elkan~\cite{elkan} về học nhạy chi phí).

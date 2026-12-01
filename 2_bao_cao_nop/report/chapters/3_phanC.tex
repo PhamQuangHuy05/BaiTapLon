@@ -1,6 +1,6 @@
 \chapter{Phần C -- Bài tập}\label{ch:C}
 
-Mỗi bài có một script trong \texttt{partC/}; các thí nghiệm ngẫu nhiên lặp lại với 5 hạt giống
+Mỗi bài có một script trong \path{partC/}; các thí nghiệm ngẫu nhiên lặp lại với 5 hạt giống
 $\{0,1,2,3,4\}$ và báo cáo trung bình $\pm$ độ lệch chuẩn.
 
 \section{C.1 -- Hai bước Newton tính tay}\label{sec:C1}
@@ -9,36 +9,46 @@ kế $X=[\mathbf 1,x]$. Ta có $\sum_i1=5$, $\sum_ix_i=0$, $\sum_ix_i^2=10$.
 
 \paragraph{Bước 1, từ $w^{(0)}=(0,0)$.} $p_i=\sigma(0)=\frac12$ với mọi $i$, $s_i=\frac14$.
 \[
-p-y=\big(\tfrac12,\tfrac12,-\tfrac12,\tfrac12,-\tfrac12\big),\quad
+p-y=\big(\tfrac12,\tfrac12,-\tfrac12,\tfrac12,-\tfrac12\big),
+\]
+\[
 g=X\tp(p-y)=\begin{pmatrix}\sum_i(p_i-y_i)\\\sum_ix_i(p_i-y_i)\end{pmatrix}
 =\begin{pmatrix}\frac12\\-1-\frac12+0+\frac12-1\end{pmatrix}=\begin{pmatrix}0{,}5\\-2\end{pmatrix},
 \]
 \[
-H=\tfrac14X\tp X=\tfrac14\begin{pmatrix}5&0\\0&10\end{pmatrix}=\begin{pmatrix}1{,}25&0\\0&2{,}5\end{pmatrix},\qquad
+H=\tfrac14X\tp X=\tfrac14\begin{pmatrix}5&0\\0&10\end{pmatrix}=\begin{pmatrix}1{,}25&0\\0&2{,}5\end{pmatrix},
+\]
+\[
 w^{(1)}=w^{(0)}-H^{-1}g=-\begin{pmatrix}0{,}5/1{,}25\\-2/2{,}5\end{pmatrix}=\begin{pmatrix}-0{,}4\\0{,}8\end{pmatrix}.
 \]
 Log-hợp lý âm giảm từ $\ell(w^{(0)})=5\log2=3{,}465736$ xuống $\ell(w^{(1)})=2{,}479523$.
 
 \paragraph{Bước 2, từ $w^{(1)}=(-0{,}4;\,0{,}8)$.} $z_i=-0{,}4+0{,}8x_i=(-2;-1{,}2;-0{,}4;0{,}4;1{,}2)$,
 \[
-p=(0{,}119203;\ 0{,}231475;\ 0{,}401312;\ 0{,}598688;\ 0{,}768525),\quad
-s=p(1-p)=(0{,}104994;\ 0{,}177894;\ 0{,}240261;\ 0{,}240261;\ 0{,}177894).
+\begin{aligned}
+p&=(0{,}119203;\ 0{,}231475;\ 0{,}401312;\ 0{,}598688;\ 0{,}768525),\\
+s=p(1-p)&=(0{,}104994;\ 0{,}177894;\ 0{,}240261;\ 0{,}240261;\ 0{,}177894).
+\end{aligned}
 \]
 \[
-g=\begin{pmatrix}\sum(p_i-y_i)\\\sum x_i(p_i-y_i)\end{pmatrix}=\begin{pmatrix}0{,}119203\\-0{,}334144\end{pmatrix},\qquad
+g=\begin{pmatrix}\sum(p_i-y_i)\\\sum x_i(p_i-y_i)\end{pmatrix}=\begin{pmatrix}0{,}119203\\-0{,}334144\end{pmatrix},
+\]
+\[
 H=\begin{pmatrix}\sum s_i&\sum x_is_i\\\sum x_is_i&\sum x_i^2s_i\end{pmatrix}
 =\begin{pmatrix}0{,}941304&0{,}208168\\0{,}208168&1{,}549707\end{pmatrix}.
 \]
 Giải $H\delta=g$: $\det H=0{,}941304\cdot1{,}549707-0{,}208168^2=1{,}415411$,
 \[
 \delta=\frac1{\det H}\begin{pmatrix}1{,}549707&-0{,}208168\\-0{,}208168&0{,}941304\end{pmatrix}g
-=\begin{pmatrix}0{,}179656\\-0{,}239750\end{pmatrix},\qquad
+=\begin{pmatrix}0{,}179656\\-0{,}239750\end{pmatrix},
+\]
+\[
 w^{(2)}=w^{(1)}-\delta=\begin{pmatrix}-0{,}579656\\1{,}039750\end{pmatrix}.
 \]
 $\ell(w^{(2)})=2{,}423599$. Chạy IRLS đến hội tụ (6 vòng) cho MLE
 $\hat w=(-0{,}622690;\ 1{,}090426)$ với $\ell(\hat w)=2{,}421967$: sau hai bước, sai lệch hệ số đã dưới
 $0{,}06$ và sai lệch hàm mục tiêu dưới $1{,}7\cdot10^{-3}$, minh họa hội tụ bậc hai. Mọi số trên được
-kiểm tra bằng \texttt{partC/c1\_newton\_by\_hand.py}. (Dữ liệu không khả tách vì điểm $x=0$ mang nhãn
+kiểm tra bằng \path{partC/c1_newton_by_hand.py}. (Dữ liệu không khả tách vì điểm $x=0$ mang nhãn
 1 nằm giữa hai điểm nhãn 0, nên MLE tồn tại --- phù hợp Mệnh đề~\ref{prop:B2}.)
 
 \section{C.2 -- ECE, điểm Brier và phân rã Murphy}\label{sec:C2}
@@ -58,7 +68,7 @@ bằng nhau) đẳng thức chỉ còn xấp xỉ, với phần dư là phương
 
 \IfFileExists{generated/C2.tex}{\input{generated/C2.tex}}{%
 \paragraph{Kết quả.} \TODO{Thay bảng minh họa bằng bảng 20 xác suất do giảng viên cung cấp:
-lưu vào \texttt{data/c2\_table.csv} (cột \texttt{p,y}) rồi chạy lại \texttt{partC/c2\_calibration\_table.py};
+lưu vào \path{data/c2_table.csv} (cột \texttt{p,y}) rồi chạy lại \path{partC/c2_calibration_table.py};
 cập nhật Bảng~\ref{tab:C2} và các số dưới đây.} Với bảng minh họa (20 dự báo
 $p\in\{0{,}05;\dots;0{,}95\}$, 11 nhãn dương), $M=5$ thùng đều:
 
@@ -134,7 +144,7 @@ số mẫu, 5 hạt giống:
 
 \begin{table}[H]\centering\small
 \begin{tabular}{cccc}\toprule
-$(a_1,a_0)$ & dịch hệ số chặn (TB $\pm$ ĐLC) & lý thuyết $\log(a_1/a_0)$ & thay đổi lớn nhất của hệ số góc\\\midrule
+$(a_1,a_0)$ & \makecell{dịch hệ số chặn\\(TB $\pm$ ĐLC)} & \makecell{lý thuyết\\$\log(a_1/a_0)$} & \makecell{thay đổi lớn nhất\\của hệ số góc}\\\midrule
 $(2,1)$ & $0{,}69313\pm0{,}00044$ & $0{,}69315$ & $0{,}0019$\\
 $(5,1)$ & $1{,}60933\pm0{,}00084$ & $1{,}60944$ & $0{,}0042$\\
 $(10,1)$ & $2{,}30239\pm0{,}00102$ & $2{,}30259$ & $0{,}0057$\\
