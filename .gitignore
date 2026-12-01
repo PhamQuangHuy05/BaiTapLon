@@ -22,3 +22,9 @@ __pycache__/
 
 # File workspace của VS Code
 *.code-workspace
+
+# PDF biên dịch tạm của LaTeX (bản nộp lưu ở 2_bao_cao_nop/BaoCao_De2.pdf)
+2_bao_cao_nop/report/main.pdf
+2_bao_cao_nop/report/*.fls
+2_bao_cao_nop/report/*.fdb_latexmk
+2_bao_cao_nop/report/**/*.aux
