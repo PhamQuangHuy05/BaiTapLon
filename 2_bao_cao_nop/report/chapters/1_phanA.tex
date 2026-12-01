@@ -1,0 +1,218 @@
+\chapter{Phần A -- Phát triển phương pháp và cài đặt}\label{ch:A}
+
+Toàn bộ thuật toán trong chương này được cài đặt từ đầu bằng NumPy trong gói \texttt{src/logreg}
+(không gọi bất kỳ hàm huấn luyện dựng sẵn nào); thư viện chuẩn chỉ dùng để đối chiếu
+(mục~\ref{sec:A-compare}).
+
+\section{Gradient và Hessian của log-hợp lý âm}\label{sec:A1}
+
+\subsection{Trường hợp nhị phân}
+Với mô hình $\Prob(Y=1\mid x)=\sigma(x\tp w)$ và $z_i=x_i\tp w$, log-hợp lý âm là
+\[
+\ell(w) = -\sum_{i=1}^n \big[y_i\log p_i + (1-y_i)\log(1-p_i)\big],\qquad p_i=\sigma(z_i).
+\]
+Vì $\log\sigma(z) = z-\log(1+e^z)$ và $\log(1-\sigma(z))=-\log(1+e^z)$, ta có dạng gọn
+\begin{equation}\label{eq:nll}
+\ell(w)=\sum_{i=1}^n\big[\log(1+e^{z_i}) - y_i z_i\big].
+\end{equation}
+Đặt $\phi(z)=\log(1+e^z)$ thì $\phi'(z)=\sigma(z)$ và $\phi''(z)=\sigma(z)(1-\sigma(z))$
+(do $\sigma'=\sigma(1-\sigma)$). Theo quy tắc dây chuyền với $\partial z_i/\partial w=x_i$:
+\[
+\nabla\ell(w)=\sum_i (p_i-y_i)\,x_i = X\tp(p-y),\qquad
+\nabla^2\ell(w)=\sum_i p_i(1-p_i)\,x_ix_i\tp = X\tp S X .
+\]
+Với chính quy hóa $\frac{\lambda}{2}\|Dw\|^2$ ($D=\diag(0,1,\dots,1)$ khi không phạt hệ số chặn),
+gradient và Hessian được cộng thêm $\lambda D w$ và $\lambda D$. Khi có trọng số mẫu $a_i>0$
+(dùng ở Phần C.4 và D), thay $p-y$ bởi $A(p-y)$ và $S$ bởi $AS$ với $A=\diag(a_i)$.
+
+\subsection{Hồi quy softmax đa lớp}
+Với $K$ lớp, $W=[w_1,\dots,w_K]\in\R^{d\times K}$, $z_i=W\tp x_i\in\R^K$,
+$p_{ik}=e^{z_{ik}}/\sum_j e^{z_{ij}}$ và nhãn mã hóa một-nóng $Y\in\{0,1\}^{n\times K}$:
+\[
+\ell(W) = -\sum_i\sum_k y_{ik}\log p_{ik} = \sum_i\Big[\lse(z_i)-\sum_k y_{ik}z_{ik}\Big].
+\]
+Vì $\partial\lse(z)/\partial z_k = p_k$ nên $\partial\ell/\partial z_{ik}=p_{ik}-y_{ik}$ và
+\[
+\nabla_W\ell = X\tp(P-Y),\qquad
+\frac{\partial^2\ell}{\partial z_{ik}\partial z_{il}} = p_{ik}(\delta_{kl}-p_{il}),\quad
+\nabla^2_{\mathrm{vec}W}\ell=\sum_i\big(\diag(p_i)-p_ip_i\tp\big)\otimes x_ix_i\tp .
+\]
+Có chính quy hóa: $\ell_\lambda(W)=\ell(W)+\frac{\lambda}{2}\sum_k\|Dw_k\|^2$, gradient
+$X\tp(P-Y)+\lambda DW$.
+
+\begin{remark}[Tính không định danh]
+Không có chính quy hóa, $P$ không đổi khi thay $W\to W+c\mathbf 1\tp$ với mọi $c\in\R^d$ (do
+$\mathrm{softmax}(z+t\mathbf 1)=\mathrm{softmax}(z)$), nên Hessian suy biến theo các hướng đó và
+nghiệm không duy nhất. Với $\lambda>0$, nếu $W^\star$ là nghiệm thì đặt $\bar c=\frac1K\sum_kDw^\star_k$,
+ta có $\sum_k\|D(w_k^\star-\bar c)\|^2 = \sum_k\|Dw^\star_k\|^2-K\|\bar c\|^2$; do đó tính tối ưu buộc
+$\sum_k Dw_k^\star=0$: chính quy hóa $L_2$ chọn ra đại diện ``cân bằng'' duy nhất. Khi diễn giải trọng
+số ở Phần D, chúng tôi dùng tương phản $w_k-\frac1K\sum_j w_j$.
+\end{remark}
+
+\begin{remark}[Hằng số trơn]
+Vì $0\preceq\diag(p)-pp\tp\preceq\frac12 I$ (theo định lý Gershgorin: hàng $k$ có phần tử đường
+chéo $p_k(1-p_k)$ và tổng trị tuyệt đối ngoài đường chéo $\sum_{j\ne k}p_kp_j=p_k(1-p_k)$, nên mọi
+trị riêng $\le\max_k2p_k(1-p_k)\le\frac12$), gradient của $\ell_\lambda$
+là $L$-Lipschitz với $L\le\frac12\|X\|_2^2+\lambda$; trường hợp nhị phân $L\le\frac14\|X\|_2^2+\lambda$.
+\end{remark}
+
+\section{Thuật toán tối ưu}\label{sec:A2}
+
+\subsection{Newton dưới dạng bình phương tối thiểu có trọng số lặp (IRLS)}
+Bước Newton cho~\eqref{eq:nll} có chính quy hóa là $w^+=w-H^{-1}g$ với $H=X\tp SX+\lambda D$,
+$g=X\tp(p-y)+\lambda Dw$. Biến đổi:
+\[
+w^+ = H^{-1}(Hw-g) = H^{-1}\big(X\tp SXw-X\tp(p-y)\big)
+= (X\tp SX+\lambda D)^{-1}X\tp S\,\underbrace{\big(Xw+S^{-1}(y-p)\big)}_{=:\,\tilde z}.
+\]
+Vậy mỗi bước Newton là nghiệm của bài toán bình phương tối thiểu có trọng số (Ridge có trọng số)
+$\min_\beta\sum_i s_i(\tilde z_i-x_i\tp\beta)^2+\lambda\|D\beta\|^2$ với \emph{biến phản hồi làm việc}
+$\tilde z$ và trọng số $s_i=p_i(1-p_i)$ thay đổi theo vòng lặp --- đó là IRLS. Chi phí mỗi vòng
+$O(nd^2+d^3)$; hội tụ bậc hai gần nghiệm (Hình~\ref{fig:A-conv}, trái: sai số giảm từ $10^{-1}$ xuống
+$10^{-13}$ trong 4 vòng).
+
+\paragraph{Giảm nửa bước.} Newton thuần không bảo đảm hàm mục tiêu giảm khi xa nghiệm; đặc biệt khi
+dữ liệu khả tách, MLE không tồn tại (Mệnh đề~\ref{prop:B2}) và $s_i\to 0$. Cài đặt của chúng tôi
+chặn $s_i\ge 10^{-12}$ và giảm bước $t\leftarrow t/2$ cho tới khi $\ell(w+t(w^+-w))\le\ell(w)$.
+
+\subsection{Hồi quy softmax: hạ gradient với tìm bước Armijo}
+Mỗi vòng: $W\leftarrow W-tG$ với $G=\nabla\ell_\lambda(W)$, trong đó bước $t$ được tìm bằng quay lui
+từ bước thử $t_0$: giảm $t\leftarrow\beta t$ ($\beta=0{,}5$) cho đến khi thỏa điều kiện Armijo
+\[
+\ell_\lambda(W-tG)\le\ell_\lambda(W)-c\,t\,\|G\|_F^2,\qquad c=10^{-4}.
+\]
+Vì $\nabla\ell_\lambda$ là $L$-Lipschitz, bất đẳng thức cận trên bậc hai cho
+$\ell_\lambda(W-tG)\le\ell_\lambda(W)-t(1-\tfrac{Lt}{2})\|G\|^2$, nên điều kiện Armijo thỏa mãn với
+mọi $t\le 2(1-c)/L$: vòng quay lui luôn dừng sau hữu hạn bước. Bước thử $t_0$ lấy theo
+Barzilai--Borwein~\cite{bb}, $t_0=\frac{\langle s,s\rangle}{\langle s,r\rangle}$ với
+$s=W_k-W_{k-1}$, $r=G_k-G_{k-1}$ (vẫn là phương pháp hạ gradient thuần, chỉ thay đổi cách chọn bước
+thử; Armijo bảo đảm giảm đơn điệu). Dừng khi $\|G\|\le\varepsilon\max(1,\|G_0\|)$.
+
+Để đối chiếu (yêu cầu A.2), cùng hàm mục tiêu và gradient tự cài đặt được đưa vào
+\texttt{scipy.optimize.minimize(method="L-BFGS-B")}.
+
+\subsection{Ổn định số: kỹ thuật log-sum-exp}
+Tính trực tiếp $\log\sum_k e^{z_k}$ tràn số khi $z_k\gtrsim 710$ (độ chính xác kép) và cho $-\infty$
+khi mọi $z_k\lesssim-745$. Với $m=\max_k z_k$:
+\[
+\lse(z)=m+\log\sum_k e^{z_k-m},
+\]
+trong đó mọi số mũ $\le 0$ và có ít nhất một số hạng bằng 1 nên tổng thuộc $[1,K]$. Tương tự,
+$\log(1+e^z)$ được tính bằng \texttt{np.logaddexp(0,z)}, $\sigma(z)$ được tính theo hai nhánh
+$z\ge 0$ và $z<0$, và log-softmax $=z-\lse(z)$ không bao giờ lấy $\log$ của số bằng 0. Kiểm thử:
+với $z=(1000,999,-1000)$ cách tính ngây thơ cho \texttt{inf}, cách ổn định cho $1000{,}313262$
+(đúng tới sai số máy).
+
+\section{Khung GLM với hàm liên kết chính tắc}\label{sec:A3}
+Họ mũ một tham số $p(y\mid\theta)=h(y)\exp\{(y\theta-b(\theta))/\phi\}$ có $\E Y=\mu=b'(\theta)$,
+$\Var Y=\phi\,b''(\theta)=\phi V(\mu)$ (Mệnh đề~\ref{prop:B3}). GLM đặt $g(\mu_i)=\eta_i=x_i\tp\beta$;
+liên kết chính tắc là $g=(b')^{-1}$ tức $\eta=\theta$, khi đó $g'(\mu)=1/V(\mu)$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+Họ & $b(\theta)$ & $\mu=b'(\theta)$ & $V(\mu)$ & liên kết chính tắc $g(\mu)$\\\midrule
+Bernoulli & $\log(1+e^\theta)$ & $\sigma(\theta)$ & $\mu(1-\mu)$ & $\logit\mu$\\
+Poisson & $e^\theta$ & $e^\theta$ & $\mu$ & $\log\mu$\\
+Gauss ($\phi=\sigma^2$) & $\theta^2/2$ & $\theta$ & $1$ & $\mu$\\\bottomrule
+\end{tabular}
+\caption{Ba họ được cài đặt trong \texttt{src/logreg/glm.py}.}
+\end{table}
+
+\noindent\textbf{Một thủ tục IRLS dùng chung.} Mỗi họ chỉ cần cung cấp $g$, $g^{-1}$, $g'$, $V$,
+độ lệch (deviance) và khởi tạo $\mu^{(0)}$. Vòng lặp:
+\[
+\tilde z_i=\eta_i+(y_i-\mu_i)g'(\mu_i),\qquad
+W_{ii}=\frac{a_i}{V(\mu_i)\,g'(\mu_i)^2},\qquad
+\beta\leftarrow(X\tp WX+\lambda D)^{-1}X\tp W\tilde z,
+\]
+dừng khi độ lệch thay đổi tương đối dưới $10^{-10}$. Với liên kết chính tắc $W_{ii}=a_iV(\mu_i)$ và
+bước IRLS trùng bước Newton (Mệnh đề~\ref{prop:B3}); với họ Gauss, IRLS hội tụ sau đúng một bước
+(nghiệm bình phương tối thiểu). Sai số chuẩn: $\widehat{\Cov}(\hat\beta)=\hat\phi(X\tp WX)^{-1}$
+với $\hat\phi=1$ (Bernoulli, Poisson) hoặc ước lượng Pearson $\sum_i(y_i-\hat\mu_i)^2/(n-d)$ (Gauss).
+Hồi quy logistic nhị phân ở mục~\ref{sec:A2} là trường hợp riêng (họ Bernoulli) và kiểm thử
+\texttt{test\_glm\_bernoulli\_equals\_irls\_logistic} xác nhận hai cài đặt trùng nhau tới $10^{-8}$.
+
+\section{Hiệu chuẩn xác suất hậu nghiệm}\label{sec:A4}
+Một bộ dự báo xác suất $q(x)$ được gọi là \emph{hiệu chuẩn} nếu $\Prob(Y=1\mid q(X)=t)=t$ với mọi $t$.
+Các phương pháp hậu nghiệm học một ánh xạ đơn điệu từ điểm số $s(x)$ sang xác suất trên một
+\emph{tập hiệu chuẩn} tách biệt với tập huấn luyện.
+
+\begin{description}[style=nextline]
+\item[Platt scaling~\cite{platt}] $q=\sigma(As+B)$, khớp $(A,B)$ bằng hồi quy logistic một biến ---
+dùng lại IRLS của mục~\ref{sec:A2}. Tùy chọn nhãn làm trơn của Platt: $t_+=\frac{N_++1}{N_++2}$,
+$t_-=\frac{1}{N_-+2}$ để tránh quá khớp khi tập hiệu chuẩn nhỏ (IRLS chấp nhận nhãn mềm $t\in(0,1)$
+vì log-hợp lý~\eqref{eq:nll} vẫn lồi).
+\item[Hồi quy đẳng trương -- thuật toán PAVA~\cite{zadrozny}] giải
+$\min_{f_1\le\dots\le f_m}\sum_j w_j(f_j-\bar y_j)^2$ trên các giá trị điểm số phân biệt đã sắp
+tăng ($\bar y_j$, $w_j$: trung bình nhãn và số mẫu tại giá trị thứ $j$). PAVA duyệt từ trái sang
+phải, mỗi khi hai khối kề nhau vi phạm thứ tự ($\bar f_{\text{trái}}>\bar f_{\text{phải}}$) thì gộp
+thành một khối có giá trị bằng trung bình có trọng số; độ phức tạp $O(m)$ sau khi sắp xếp. Dự đoán
+bằng nội suy tuyến tính từng khúc giữa các điểm khớp.
+\item[Temperature scaling~\cite{guo}] cho mô hình đa lớp với logit $z$: $q=\mathrm{softmax}(z/T)$.
+Đặt $u=1/T$; hàm $F(u)=\sum_i[\lse(uz_i)-u\,z_{i,y_i}]$ có
+$F'(u)=\sum_i(\E_{q_i}[z]-z_{i,y_i})$ và $F''(u)=\sum_i\Var_{q_i}[z]\ge0$, trong đó kỳ vọng và
+phương sai lấy theo phân phối $q_i=\mathrm{softmax}(uz_i)$ trên các thành phần của $z_i$. Vậy
+$F$ lồi theo $u$ và chúng tôi giải bằng Newton một chiều có quay lui (giữ $u>0$). Phép co giãn
+không đổi $\argmax$ nên độ chính xác giữ nguyên.
+\end{description}
+
+\paragraph{Độ đo hiệu chuẩn.}
+Chia $[0,1]$ thành $M$ thùng đều $B_1,\dots,B_M$ theo độ tin cậy
+($q$ cho bài toán nhị phân; $\max_kq_k$ --- ``top-label'' --- cho đa lớp):
+\[
+\mathrm{ECE}=\sum_{m=1}^M\frac{|B_m|}{n}\,\big|\mathrm{acc}(B_m)-\mathrm{conf}(B_m)\big|,
+\]
+với $\mathrm{acc}(B_m)$ là tần suất đúng (hoặc tần suất nhãn dương) và $\mathrm{conf}(B_m)$ là
+độ tin cậy trung bình trong thùng. \emph{Biểu đồ độ tin cậy} vẽ $\mathrm{acc}(B_m)$ theo
+$\mathrm{conf}(B_m)$; đường chéo là hiệu chuẩn hoàn hảo. Ngoài ra chúng tôi cài đặt điểm Brier
+$\frac1n\sum_i(q_i-y_i)^2$ (đa lớp: $\frac1n\sum_i\|q_i-e_{y_i}\|^2$), log-loss và phân rã
+Murphy~\cite{murphy73} (mục~\ref{sec:C2}).
+
+\section{Lý thuyết quyết định và dịch chuyển tỷ lệ lớp}
+\texttt{src/logreg/decision.py} cài đặt: ngưỡng Bayes $c_{FP}/(c_{FP}+c_{FN})$ (Mệnh đề~\ref{prop:B5});
+quyết định đa lớp $\hat y(x)=\argmin_k\sum_j C_{kj}\Prob(Y=j\mid x)$ cho ma trận chi phí tổng quát;
+điều chỉnh xác suất khi tỷ lệ lớp đổi từ $\pi$ sang $\pi'$ (Mệnh đề~\ref{prop:B6}, dạng đa lớp
+$p'_k(x)\propto p_k(x)\pi'_k/\pi_k$); và thuật toán EM của Saerens và cộng sự~\cite{saerens}
+ước lượng $\pi'$ từ dữ liệu triển khai \emph{không nhãn} bằng cách lặp
+$\pi'\leftarrow\frac1n\sum_ip'(x_i;\pi')$.
+
+\section{Kiểm thử và đối chiếu với thư viện chuẩn}\label{sec:A-compare}
+\texttt{tests/test\_partA.py} gồm 15 kiểm thử tự động (tất cả đạt):
+\begin{itemize}[nosep]
+\item gradient của log-hợp lý nhị phân và softmax so với sai phân hữu hạn trung tâm: sai số tương
+đối $<10^{-6}$; Hessian nhị phân so với sai phân của gradient: $<10^{-6}$;
+\item IRLS (có/không chính quy hóa) so với scikit-learn; softmax GD-Armijo so với L-BFGS-B và
+scikit-learn; GLM ba họ so với statsmodels (hệ số và sai số chuẩn); PAVA so với
+\texttt{IsotonicRegression}; temperature scaling khôi phục đúng $T$ sinh dữ liệu;
+\item ổn định số của log-sum-exp; ECE $\approx0$ cho bộ dự báo hiệu chuẩn hoàn hảo; đẳng thức
+Murphy; tính chất dịch logit của công thức B.6.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{3.6cm}p{3.0cm}p{3.0cm}lr}\toprule
+Bài toán & Cài đặt của nhóm & Tham chiếu & Đại lượng & Sai lệch tối đa\\\midrule
+Logistic nhị phân, $\lambda=0$ & IRLS (7 vòng) & sklearn (lbfgs) & hệ số & $2{,}0\cdot10^{-9}$\\
+Logistic nhị phân, $\lambda=1$ & IRLS (6 vòng) & sklearn (lbfgs) & hệ số & $2{,}2\cdot10^{-9}$\\
+Logistic nhị phân, $\lambda=10$ & IRLS (6 vòng) & sklearn (lbfgs) & hệ số & $1{,}6\cdot10^{-9}$\\
+Softmax $K=4$, $\lambda=1$ & GD + Armijo (62 vòng) & SciPy L-BFGS-B & xác suất & $1{,}4\cdot10^{-7}$\\
+Softmax $K=4$, $\lambda=1$ & GD + Armijo & sklearn multinomial & xác suất & $1{,}3\cdot10^{-7}$\\
+GLM Bernoulli & IRLS chung (4 vòng) & statsmodels & hệ số / s.e. & $4{,}4\cdot10^{-13}$ / $3{,}5\cdot10^{-17}$\\
+GLM Poisson & IRLS chung (5 vòng) & statsmodels & hệ số / s.e. & $2{,}9\cdot10^{-12}$ / $2{,}0\cdot10^{-12}$\\
+GLM Gauss & IRLS chung (2 vòng) & statsmodels & hệ số / s.e. & $3{,}3\cdot10^{-16}$ / $2{,}1\cdot10^{-17}$\\
+Platt scaling & IRLS 1 chiều & sklearn & $(A,B)$ & $1{,}2\cdot10^{-10}$\\
+Hồi quy đẳng trương & PAVA & sklearn Isotonic & giá trị khớp & $5{,}6\cdot10^{-17}$\\
+Temperature scaling & Newton theo $u=1/T$ & SciPy \texttt{minimize\_scalar} & $T$ & $5{,}0\cdot10^{-8}$\\\bottomrule
+\end{tabular}
+\caption{Đối chiếu với thư viện chuẩn (\texttt{partA/compare\_with\_libs.py}, hạt giống 2026;
+nhị phân $n=2000,d=10$; softmax $n=3000,d=20$; GLM $n=1500,d=4$). Sai lệch của softmax ở mức
+$10^{-7}$ là do tiêu chuẩn dừng theo chuẩn gradient của GD ($10^{-9}$ tương đối).}
+\label{tab:A-compare}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/A_convergence.pdf}
+\caption{Trái: IRLS hội tụ bậc hai (logistic nhị phân, $\lambda=1$). Phải: hạ gradient với bước
+Armijo khởi tạo Barzilai--Borwein cho hồi quy softmax ($K=4$, $\lambda=1$); trục tung là
+$\ell(W_k)-\ell^\star$ với $\ell^\star$ lấy từ L-BFGS.}
+\label{fig:A-conv}
+\end{figure}

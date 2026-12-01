@@ -1,0 +1,38 @@
+\chapter*{Mở đầu}
+\addcontentsline{toc}{chapter}{Mở đầu}
+
+Tin nhắn lừa đảo (giả danh ngân hàng, cơ quan nhà nước, người thân; ``việc nhẹ lương cao'';
+yêu cầu nộp phí nhận thưởng hay cung cấp mã OTP) là một trong những hình thức chiếm đoạt tài sản
+phổ biến tại Việt Nam. Bài toán phát hiện tin lừa đảo có ba đặc điểm khiến hồi quy logistic và
+khung lý thuyết quyết định trở thành lựa chọn tự nhiên:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Chi phí sai lầm bất đối xứng:} bỏ lọt một tin lừa đảo có thể gây thiệt hại tài chính
+  lớn, trong khi cảnh báo nhầm một tin hợp lệ (ví dụ OTP thật) gây phiền toái và làm người dùng mất
+  lòng tin vào hệ thống. Quyết định tối ưu phụ thuộc vào \emph{xác suất} hậu nghiệm chứ không chỉ
+  vào nhãn dự đoán.
+  \item \textbf{Tỷ lệ lớp thay đổi theo môi trường triển khai:} tỷ lệ tin lừa đảo trong tập huấn
+  luyện (thu thập có chủ đích) khác xa tỷ lệ thực tế trong hộp thư người dùng; xác suất phải được
+  điều chỉnh tương ứng.
+  \item \textbf{Trôi khái niệm:} kẻ gian liên tục thay đổi kịch bản; mô hình cần được đánh giá trên
+  tin nhắn mới nhất và được hiệu chuẩn lại.
+\end{enumerate}
+Do đó, ngoài độ chính xác, chúng tôi quan tâm đến \emph{chất lượng xác suất}: tính lồi của bài toán
+ước lượng, sự tồn tại nghiệm, quy tắc tính điểm thích hợp, hiệu chuẩn và quyết định Bayes theo chi phí.
+
+\paragraph{Cấu trúc báo cáo.}
+Chương~\ref{ch:A} dẫn xuất và cài đặt từ đầu hồi quy logistic nhị phân (Newton/IRLS), hồi quy
+softmax (hạ gradient với tìm bước Armijo), khung GLM dùng chung một thủ tục IRLS cho các họ Bernoulli,
+Poisson, Gauss, cùng các phương pháp hiệu chuẩn hậu nghiệm; mọi cài đặt được đối chiếu với
+scikit-learn, SciPy và statsmodels. Chương~\ref{ch:B} trình bày chứng minh đầy đủ sáu mệnh đề lý
+thuyết. Chương~\ref{ch:C} giải các bài tập tính toán và kiểm chứng số học các kết quả của
+Chương~\ref{ch:B}. Chương~\ref{ch:D} trình bày ứng dụng phát hiện tin nhắn lừa đảo tiếng Việt: thu thập,
+ẩn danh hóa, gán nhãn, mô hình hóa, hiệu chuẩn, quyết định nhạy chi phí và đánh giá chống trôi khái
+niệm. Chương~\ref{ch:repro} mô tả tính tái lập. Phụ lục gồm khai báo sử dụng công cụ AI, thẻ dữ liệu
+và thẻ mô hình.
+
+\paragraph{Ký hiệu.} $X\in\R^{n\times d}$ là ma trận thiết kế (hàng $x_i\tp$, cột đầu là hệ số chặn
+khi có), $y\in\{0,1\}^n$ (hoặc $\{-1,+1\}$ khi ghi rõ), $\sigma(z)=1/(1+e^{-z})$,
+$p_i=\sigma(x_i\tp w)$, $S=\diag(p_i(1-p_i))$, $\logit(p)=\log\frac{p}{1-p}$,
+$\lse(z)=\log\sum_k e^{z_k}$. $\|\cdot\|$ là chuẩn Euclid; $\log$ là logarit tự nhiên.
+
+\paragraph{Phân công.} \TODO{bảng phân công công việc của từng thành viên (Phần A, B, C, D, báo cáo)}.

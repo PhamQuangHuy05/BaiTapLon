@@ -1,0 +1,219 @@
+\chapter{Phần B -- Chứng minh lý thuyết}\label{ch:B}
+
+\section{Tính lồi, tồn tại và duy nhất nghiệm}
+
+\begin{proposition}\label{prop:B1}
+Cho $X\in\R^{n\times d}$, $y\in\{0,1\}^n$ và $\ell(w)=\sum_{i=1}^n[\log(1+e^{x_i\tp w})-y_ix_i\tp w]$.
+\begin{enumerate}[label=(\alph*)]
+\item $\ell$ là hàm lồi trên $\R^d$.
+\item Nếu $X$ có hạng cột đầy đủ ($\operatorname{rank}X=d$) thì $\ell$ lồi chặt.
+\item Với mọi $\lambda>0$, hàm $\ell_\lambda(w)=\ell(w)+\frac\lambda2\|w\|^2$ có đúng một điểm cực tiểu.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Hàm $\ell$ khả vi hai lần liên tục; theo mục~\ref{sec:A1},
+$\nabla^2\ell(w)=X\tp S(w)X$ với $S(w)=\diag(s_i)$, $s_i=\sigma(x_i\tp w)(1-\sigma(x_i\tp w))\in(0,\tfrac14]$.
+Với mọi $v\in\R^d$,
+\begin{equation}\label{eq:quad}
+v\tp\nabla^2\ell(w)\,v=\sum_{i=1}^n s_i\,(x_i\tp v)^2\ \ge 0 .
+\end{equation}
+Hàm khả vi hai lần có Hessian nửa xác định dương tại mọi điểm trên tập lồi mở $\R^d$ là hàm lồi
+(\cite{boyd}, mục 3.1.4). Vậy $\ell$ lồi.
+
+(b) Giả sử $\operatorname{rank}X=d$ và $v\ne0$. Khi đó $Xv\ne0$ nên tồn tại $i$ với $x_i\tp v\ne0$;
+vì mọi $s_i>0$ nên~\eqref{eq:quad} $>0$. Vậy $\nabla^2\ell(w)\succ0$ với mọi $w$. Ta chứng minh điều
+này kéo theo lồi chặt: với $w\ne w'$ và $\theta\in(0,1)$, đặt $h(t)=\ell(w+t(w'-w))$ thì
+$h''(t)=(w'-w)\tp\nabla^2\ell(\cdot)(w'-w)>0$, nên $h$ lồi chặt trên $[0,1]$, suy ra
+$\ell(\theta w'+(1-\theta)w)=h(\theta)<\theta h(1)+(1-\theta)h(0)$.
+
+(c) \emph{Tồn tại.} Mỗi số hạng $\log(1+e^z)-yz$ bằng $\log(1+e^{z})$ (khi $y=0$) hoặc
+$\log(1+e^{-z})$ (khi $y=1$) nên dương; do đó $\ell\ge0$ và $\ell_\lambda(w)\ge\frac\lambda2\|w\|^2$.
+Tập mức $\mathcal L=\{w:\ell_\lambda(w)\le\ell_\lambda(0)\}$ khác rỗng (chứa $0$), đóng (do $\ell_\lambda$
+liên tục) và bị chặn (vì $w\in\mathcal L\Rightarrow\|w\|^2\le 2\ell_\lambda(0)/\lambda=2n\log2/\lambda$).
+Theo định lý Weierstrass, hàm liên tục $\ell_\lambda$ đạt cực tiểu trên tập compact $\mathcal L$ tại một
+điểm $w^\star$; với $w\notin\mathcal L$ có $\ell_\lambda(w)>\ell_\lambda(0)\ge\ell_\lambda(w^\star)$, nên $w^\star$
+là cực tiểu toàn cục.
+
+\emph{Duy nhất.} $\nabla^2\ell_\lambda(w)=X\tp SX+\lambda I\succeq\lambda I\succ0$ với mọi $w$ (không cần
+giả thiết về hạng của $X$), nên theo lập luận ở (b), $\ell_\lambda$ lồi chặt. Nếu $w_1\ne w_2$ cùng là cực
+tiểu với giá trị $m$ thì $\ell_\lambda(\frac{w_1+w_2}2)<m$, mâu thuẫn.
+\end{proof}
+
+\begin{remark}
+Nếu hệ số chặn không bị phạt (như trong cài đặt), tính tồn tại vẫn đúng khi dữ liệu có cả hai lớp:
+dọc hướng hệ số chặn $b\to\pm\infty$, $\sum_i[\log(1+e^{b+\dots})-y_i(b+\dots)]\to\infty$ vì có ít nhất
+một $y_i=0$ (chặn $b\to+\infty$) và một $y_i=1$ (chặn $b\to-\infty$). Tính duy nhất cần thêm điều kiện
+cột hệ số chặn khác $0$, luôn đúng.
+\end{remark}
+
+\section{Không tồn tại MLE khi dữ liệu khả tách}
+
+\begin{proposition}\label{prop:B2}
+Với nhãn $y_i\in\{-1,+1\}$, đặt $L(w)=\sum_{i=1}^n\log(1+e^{-y_iw\tp x_i})$. Giả sử tồn tại $\bar w$
+thỏa $y_i\bar w\tp x_i>0$ với mọi $i$. Khi đó $\inf_wL(w)=0$, cận dưới không đạt được, và mọi dãy
+cực tiểu hóa $(w_k)$ (tức $L(w_k)\to0$) thỏa $\|w_k\|\to\infty$.
+\end{proposition}
+
+\begin{proof}
+(\emph{Tương đương với~\eqref{eq:nll}}: với $\tilde y=(y+1)/2\in\{0,1\}$ ta có
+$\log(1+e^z)-\tilde yz=\log(1+e^{-yz})$, nên $L$ chính là log-hợp lý âm.)
+
+\emph{$L>0$ khắp nơi.} Mỗi số hạng $\log(1+e^{-y_iw\tp x_i})>\log1=0$, nên $L(w)>0$ với mọi $w$;
+do đó $\inf L\ge0$ và nếu $\inf L=0$ thì cận dưới không đạt được.
+
+\emph{$\inf L=0$.} Đặt $m=\min_iy_i\bar w\tp x_i>0$. Với $t>0$,
+$0<L(t\bar w)=\sum_i\log(1+e^{-t\,y_i\bar w\tp x_i})\le n\log(1+e^{-tm})\xrightarrow[t\to\infty]{}0$.
+Vậy $\inf L=0$, và MLE (điểm đạt cực tiểu) không tồn tại.
+
+\emph{$\|w_k\|\to\infty$.} Giả sử ngược lại: tồn tại $R<\infty$ và một dãy con $(w_{k_j})$ với
+$\|w_{k_j}\|\le R$. Hình cầu đóng bán kính $R$ là compact nên có dãy con tiếp theo hội tụ về
+$\tilde w$. Do $L$ liên tục, $L(\tilde w)=\lim L(w_{k_j})=0$, mâu thuẫn với $L>0$. Vậy với mọi $R$,
+chỉ có hữu hạn chỉ số $k$ với $\|w_k\|\le R$, tức $\|w_k\|\to\infty$.
+\end{proof}
+
+\begin{remark}
+Hệ quả thực hành: khi không chính quy hóa, IRLS/GD trên dữ liệu khả tách làm $\|w_k\|$ tăng không
+giới hạn và xác suất dự đoán tiến về $0$/$1$ (quá tự tin). Với hạ gradient bước cố định,
+$\|w_k\|$ tăng như $\log k$ và hướng $w_k/\|w_k\|$ hội tụ về nghiệm SVM lề cứng~\cite{soudry};
+Mệnh đề~\ref{prop:B1}(c) cho thấy $\lambda>0$ khắc phục hoàn toàn. Kiểm chứng số ở mục~\ref{sec:C3}.
+\end{remark}
+
+\section{Họ mũ và sự trùng nhau giữa Newton và IRLS}
+
+\begin{proposition}\label{prop:B3}
+Cho họ mũ $p(y\mid\theta)=h(y)\exp\{(y\theta-b(\theta))/\phi\}$ với $\theta$ thuộc phần trong của
+không gian tham số tự nhiên $\Theta=\{\theta:\int h(y)e^{y\theta/\phi}\,d\nu(y)<\infty\}$.
+\begin{enumerate}[label=(\alph*)]
+\item $\E[Y]=b'(\theta)$ và $\Var(Y)=\phi\,b''(\theta)$.
+\item Với GLM liên kết chính tắc $\theta_i=\eta_i=x_i\tp\beta$, phương pháp Newton cực đại hóa
+log-hợp lý trùng với IRLS.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Vì $p$ là mật độ, $\int h(y)\exp\{(y\theta-b(\theta))/\phi\}d\nu(y)=1$, tức
+\begin{equation}\label{eq:normaliser}
+e^{b(\theta)/\phi}=\int h(y)\,e^{y\theta/\phi}\,d\nu(y)=:M(\theta).
+\end{equation}
+$M$ là biến đổi Laplace của độ đo $h\,d\nu$; trên phần trong của $\Theta$, $M$ khả vi vô hạn và được
+phép đạo hàm dưới dấu tích phân (định lý hội tụ bị chặn, do $|y|^ke^{y\theta/\phi}$ bị chặn bởi một tổ
+hợp của $e^{y(\theta\pm\delta)/\phi}$ khả tích). Đạo hàm hai vế~\eqref{eq:normaliser} theo $\theta$:
+\[
+\frac{b'(\theta)}{\phi}e^{b/\phi}=\int\frac{y}{\phi}h(y)e^{y\theta/\phi}d\nu
+\;\Longrightarrow\;
+b'(\theta)=\int y\,h(y)e^{(y\theta-b)/\phi}d\nu=\E[Y].
+\]
+Đạo hàm đẳng thức $\int(y-b'(\theta))\,p(y\mid\theta)\,d\nu=0$ thêm một lần:
+\[
+0=\int\Big[-b''(\theta)+(y-b'(\theta))\frac{y-b'(\theta)}{\phi}\Big]p(y\mid\theta)\,d\nu
+=-b''(\theta)+\frac{\E[(Y-\E Y)^2]}{\phi},
+\]
+nên $\Var(Y)=\phi\,b''(\theta)$. Đặt $V(\mu):=b''((b')^{-1}(\mu))$ (hàm phương sai).
+
+(b) Với mẫu độc lập và $\theta_i=x_i\tp\beta$, log-hợp lý là
+$\mathcal L(\beta)=\sum_i[(y_i\theta_i-b(\theta_i))/\phi+\log h(y_i)]$. Do $\partial\theta_i/\partial\beta=x_i$,
+\[
+\nabla\mathcal L=\frac1\phi\sum_i(y_i-b'(\theta_i))x_i=\frac1\phi X\tp(y-\mu),\qquad
+\nabla^2\mathcal L=-\frac1\phi\sum_ib''(\theta_i)x_ix_i\tp=-\frac1\phi X\tp VX,
+\]
+với $V=\diag(V(\mu_i))$. (Hessian không phụ thuộc $y$, nên Newton trùng Fisher scoring.) Bước Newton
+cực đại hóa $\mathcal L$:
+\[
+\beta^+=\beta-(\nabla^2\mathcal L)^{-1}\nabla\mathcal L=\beta+(X\tp VX)^{-1}X\tp(y-\mu)
+=(X\tp VX)^{-1}X\tp V\big(X\beta+V^{-1}(y-\mu)\big).
+\]
+Mặt khác, IRLS (mục~\ref{sec:A3}) dùng $W=\diag\big(1/(V(\mu_i)g'(\mu_i)^2)\big)$ và
+$\tilde z=\eta+(y-\mu)\odot g'(\mu)$. Với liên kết chính tắc $g=(b')^{-1}$ nên
+$g'(\mu)=1/b''(\theta)=1/V(\mu)$, suy ra $W=V$ và $\tilde z=X\beta+V^{-1}(y-\mu)$. Hai công thức
+trùng nhau: $\beta^+_{\text{Newton}}=(X\tp WX)^{-1}X\tp W\tilde z=\beta^+_{\text{IRLS}}$.
+Với họ Bernoulli ($\phi=1$, $V=S$) ta được đúng thuật toán ở mục~\ref{sec:A2}.
+\end{proof}
+
+\section{Quy tắc tính điểm thích hợp chặt}
+
+\begin{proposition}\label{prop:B4}
+Cho $Y\sim\mathrm{Bernoulli}(p)$, $p\in[0,1]$. Với log-loss $S_{\log}(q,y)=-y\log q-(1-y)\log(1-q)$
+và điểm Brier $S_B(q,y)=(q-y)^2$, các hàm $q\mapsto\E[S(q,Y)]$ trên $[0,1]$ đạt cực tiểu duy nhất tại
+$q=p$ (quy ước $0\log0=0$, $-\log 0=+\infty$).
+\end{proposition}
+
+\begin{proof}
+\emph{Brier.} $\E(q-Y)^2=\E[(q-p)+(p-Y)]^2=(q-p)^2+2(q-p)\E(p-Y)+\Var Y=(q-p)^2+p(1-p)$, cực tiểu
+duy nhất tại $q=p$.
+
+\emph{Log-loss.} Đặt $G(q)=\E S_{\log}(q,Y)=-p\log q-(1-p)\log(1-q)$.
+Nếu $p=1$: $G(q)=-\log q$ giảm ngặt, cực tiểu duy nhất tại $q=1$; tương tự $p=0$ cho $q=0$.
+Nếu $p\in(0,1)$: $G(0)=G(1)=+\infty$ và trên $(0,1)$
+\[
+G(q)-G(p)=p\log\frac pq+(1-p)\log\frac{1-p}{1-q}=\KL\big(\mathrm{Ber}(p)\,\|\,\mathrm{Ber}(q)\big)\ge0,
+\]
+với dấu bằng khi và chỉ khi hai phân phối trùng nhau, tức $q=p$ (bất đẳng thức Gibbs: do $\log$ lõm
+ngặt, theo Jensen $-\KL=\E_p\log\frac{q(Y)}{p(Y)}\le\log\E_p\frac{q(Y)}{p(Y)}=\log1=0$, đẳng thức
+khi $q(Y)/p(Y)$ hằng số h.c.c.). Cũng có thể thấy trực tiếp: $G'(q)=\frac{q-p}{q(1-q)}$ âm trên
+$(0,p)$, dương trên $(p,1)$.
+\end{proof}
+
+\begin{remark}
+Do đó cực tiểu hóa log-loss (hợp lý cực đại) hay Brier trên tổng thể khuyến khích dự báo đúng xác
+suất thật: đây là cơ sở để huấn luyện bằng log-loss, đánh giá bằng log-loss/Brier và hiệu chuẩn
+bằng cách cực tiểu hóa log-loss trên tập hiệu chuẩn (Platt, temperature scaling). Ngược lại, độ
+chính xác (mất mát 0--1) không phải quy tắc thích hợp chặt: mọi $q$ cùng phía $1/2$ với $p$ đều tối ưu.
+\end{remark}
+
+\section{Quy tắc quyết định Bayes nhạy chi phí}
+
+\begin{proposition}\label{prop:B5}
+Với chi phí $c_{FP}>0$ khi dự đoán dương cho mẫu âm, $c_{FN}>0$ khi dự đoán âm cho mẫu dương (và chi
+phí $0$ khi đúng), quy tắc $h^\star(x)=\mathbf 1\{\eta(x)\ge c_{FP}/(c_{FP}+c_{FN})\}$, với
+$\eta(x)=\Prob(Y=1\mid x)$, cực tiểu hóa rủi ro $R(h)=\E[c_{FP}\mathbf 1\{h(X)=1,Y=0\}+c_{FN}\mathbf 1\{h(X)=0,Y=1\}]$
+trên mọi quy tắc đo được $h$.
+\end{proposition}
+
+\begin{proof}
+Theo luật kỳ vọng lặp, $R(h)=\E_X[r(h(X),X)]$ với rủi ro có điều kiện
+$r(1,x)=c_{FP}(1-\eta(x))$, $r(0,x)=c_{FN}\eta(x)$. Với mọi $h$ và mọi $x$,
+$r(h(x),x)\ge\min\{r(0,x),r(1,x)\}$, nên $R(h)\ge\E_X\min\{r(0,X),r(1,X)\}$, và cận dưới đạt được
+bởi quy tắc chọn hành động có rủi ro có điều kiện nhỏ hơn tại từng $x$. Ta có
+\[
+r(1,x)\le r(0,x)\iff c_{FP}(1-\eta)\le c_{FN}\eta\iff\eta(c_{FP}+c_{FN})\ge c_{FP}\iff
+\eta(x)\ge\frac{c_{FP}}{c_{FP}+c_{FN}}.
+\]
+Vậy $h^\star$ tối ưu (tại điểm hòa, hai lựa chọn có cùng rủi ro). Trường hợp $c_{FP}=c_{FN}$ cho
+ngưỡng $1/2$ quen thuộc.
+\end{proof}
+
+\noindent Tổng quát đa lớp: với ma trận chi phí $C_{kj}$ (dự đoán $k$, thật $j$), cùng lập luận cho
+$h^\star(x)=\argmin_k\sum_jC_{kj}\Prob(Y=j\mid x)$ --- quy tắc dùng ở Phần D.
+
+\section{Điều chỉnh xác suất khi tỷ lệ lớp thay đổi}
+
+\begin{proposition}\label{prop:B6}
+Giả sử các mật độ có điều kiện $f_y(x)=p(x\mid Y=y)>0$ không đổi giữa hai môi trường, còn tỷ lệ lớp
+dương đổi từ $\pi$ sang $\pi'$ ($\pi,\pi'\in(0,1)$). Gọi $p(x)$, $p'(x)$ là xác suất hậu nghiệm lớp
+dương trong hai môi trường. Khi đó
+\[
+\logit p'(x)=\logit p(x)+\log\frac{\pi'(1-\pi)}{\pi(1-\pi')}.
+\]
+\end{proposition}
+
+\begin{proof}
+Theo công thức Bayes,
+$p(x)=\dfrac{\pi f_1(x)}{\pi f_1(x)+(1-\pi)f_0(x)}$ và $1-p(x)=\dfrac{(1-\pi)f_0(x)}{\pi f_1(x)+(1-\pi)f_0(x)}$, nên
+\[
+\logit p(x)=\log\frac{p(x)}{1-p(x)}=\log\frac{\pi}{1-\pi}+\log\frac{f_1(x)}{f_0(x)}.
+\]
+Tương tự $\logit p'(x)=\log\frac{\pi'}{1-\pi'}+\log\frac{f_1(x)}{f_0(x)}$ vì $f_0,f_1$ không đổi. Trừ
+vế theo vế, tỷ số hợp lý $f_1/f_0$ triệt tiêu:
+\[
+\logit p'(x)-\logit p(x)=\log\frac{\pi'}{1-\pi'}-\log\frac{\pi}{1-\pi}=\log\frac{\pi'(1-\pi)}{\pi(1-\pi')}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+(i) Với $K$ lớp, cùng lập luận cho $p'_k(x)=\frac{p_k(x)\pi'_k/\pi_k}{\sum_jp_j(x)\pi'_j/\pi_j}$.
+(ii) Đối với hồi quy logistic, phép điều chỉnh chỉ dịch hệ số chặn. (iii) Phép điều chỉnh chỉ đúng
+khi $p(x)$ \emph{đã được hiệu chuẩn} với tỷ lệ $\pi$ --- vì vậy ở Phần D, chúng tôi hiệu chuẩn trước
+rồi mới điều chỉnh. (iv) Giả thiết ``$f_y$ không đổi'' (\emph{label shift}) bị vi phạm khi kẻ gian đổi
+kịch bản (trôi khái niệm làm $f_1$ thay đổi); khi đó cần gán nhãn lại và huấn luyện lại.
+\end{remark}

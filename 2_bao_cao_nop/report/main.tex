@@ -1,0 +1,96 @@
+% Biên dịch trên Overleaf bằng pdfLaTeX (mặc định). Chạy 2 lần để có mục lục.
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx,booktabs,array,longtable,float,caption,subcaption}
+\usepackage{enumitem,xcolor}
+\usepackage[unicode=true,colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,frame=single}
+\setlength{\parskip}{4pt}
+\linespread{1.15}
+
+\newtheorem{theorem}{Định lý}[chapter]
+\newtheorem{proposition}[theorem]{Mệnh đề}
+\newtheorem{lemma}[theorem]{Bổ đề}
+\newtheorem{corollary}[theorem]{Hệ quả}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Định nghĩa}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Nhận xét}
+\renewcommand{\proofname}{Chứng minh}
+
+\newcommand{\TODO}[1]{\textcolor{red}{[\textbf{CẦN ĐIỀN:} #1]}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\tp}{^{\top}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\logit}{\operatorname{logit}}
+\newcommand{\lse}{\operatorname{lse}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sign}{\operatorname{sign}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\begin{document}
+\begin{titlepage}
+\centering
+{\large \TODO{Tên trường / khoa}\par}
+\vspace{2.5cm}
+{\Large BÀI TẬP LỚN CUỐI KỲ\\ MÔN HỌC MÁY CƠ BẢN\par}
+\vspace{1.2cm}
+{\LARGE\bfseries Đề tài 2. Hồi quy logistic, mô hình tuyến tính tổng quát\\[4pt] và hiệu chuẩn xác suất\par}
+\vspace{0.6cm}
+{\Large Ứng dụng: Phát hiện tin nhắn lừa đảo tiếng Việt\par}
+\vspace{2.5cm}
+\begin{tabular}{rl}
+Giảng viên: & TS. Phạm Văn Khánh\\
+Nhóm sinh viên: & Văn Đức Trình -- 232631057\\
+ & Phạm Quang Huy -- 232631009\\
+ & Vi Minh Quang -- 232631044\\
+Kho mã nguồn: & \url{https://github.com/PhamQuangHuy05/BaiTapLon}
+\end{tabular}
+\vfill
+{\large Hà Nội, tháng 12 năm 2026\par}
+\end{titlepage}
+
+\tableofcontents
+
+\include{chapters/0_gioithieu}
+\include{chapters/1_phanA}
+\include{chapters/2_phanB}
+\include{chapters/3_phanC}
+\include{chapters/4_phanD}
+\include{chapters/5_tailap}
+
+\appendix
+\include{chapters/phuluc}
+
+\begin{thebibliography}{99}
+\bibitem{bishop} C.~M. Bishop (2006). \emph{Pattern Recognition and Machine Learning}. Springer.
+\bibitem{esl} T.~Hastie, R.~Tibshirani, J.~Friedman (2009). \emph{The Elements of Statistical Learning}, 2nd ed. Springer.
+\bibitem{murphyk} K.~P. Murphy (2022). \emph{Probabilistic Machine Learning: An Introduction}. MIT Press.
+\bibitem{boyd} S.~Boyd, L.~Vandenberghe (2004). \emph{Convex Optimization}. Cambridge University Press.
+\bibitem{mccullagh} P.~McCullagh, J.~A. Nelder (1989). \emph{Generalized Linear Models}, 2nd ed. Chapman \& Hall.
+\bibitem{murphy73} A.~H. Murphy (1973). A new vector partition of the probability score. \emph{Journal of Applied Meteorology}, 12(4), 595--600.
+\bibitem{gneiting} T.~Gneiting, A.~E. Raftery (2007). Strictly proper scoring rules, prediction, and estimation. \emph{JASA}, 102(477), 359--378.
+\bibitem{guo} C.~Guo, G.~Pleiss, Y.~Sun, K.~Q. Weinberger (2017). On calibration of modern neural networks. \emph{ICML}.
+\bibitem{platt} J.~Platt (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In \emph{Advances in Large Margin Classifiers}. MIT Press.
+\bibitem{zadrozny} B.~Zadrozny, C.~Elkan (2002). Transforming classifier scores into accurate multiclass probability estimates. \emph{KDD}.
+\bibitem{elkan} C.~Elkan (2001). The foundations of cost-sensitive learning. \emph{IJCAI}.
+\bibitem{saerens} M.~Saerens, P.~Latinne, C.~Decaestecker (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. \emph{Neural Computation}, 14(1), 21--41.
+\bibitem{nocedal} J.~Nocedal, S.~J. Wright (2006). \emph{Numerical Optimization}, 2nd ed. Springer.
+\bibitem{bb} J.~Barzilai, J.~M. Borwein (1988). Two-point step size gradient methods. \emph{IMA Journal of Numerical Analysis}, 8(1), 141--148.
+\bibitem{davis} J.~Davis, M.~Goadrich (2006). The relationship between Precision-Recall and ROC curves. \emph{ICML}.
+\bibitem{cohen} J.~Cohen (1960). A coefficient of agreement for nominal scales. \emph{Educational and Psychological Measurement}, 20(1), 37--46.
+\bibitem{gebru} T.~Gebru et al. (2021). Datasheets for datasets. \emph{Communications of the ACM}, 64(12), 86--92.
+\bibitem{mitchell} M.~Mitchell et al. (2019). Model cards for model reporting. \emph{FAT* 2019}, 220--229.
+\bibitem{soudry} D.~Soudry, E.~Hoffer, M.~S. Nacson, S.~Gunasekar, N.~Srebro (2018). The implicit bias of gradient descent on separable data. \emph{JMLR}, 19(70), 1--57.
+\end{thebibliography}
+\end{document}

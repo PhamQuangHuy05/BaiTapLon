@@ -1,0 +1,22 @@
+\chapter{Tính tái lập}\label{ch:repro}
+
+\begin{itemize}
+\item \textbf{Mã nguồn:} kho Git \url{https://github.com/PhamQuangHuy05/BaiTapLon} (riêng tư, giảng viên
+được mời làm cộng tác viên); mã ở thư mục \texttt{1\_ma\_nguon/}, báo cáo và tài liệu ở \texttt{2\_bao\_cao\_nop/};
+hướng dẫn cài đặt và chạy trong \texttt{1\_ma\_nguon/README.md}.
+\item \textbf{Môi trường:} Python 3.12; phiên bản thư viện cố định trong \texttt{requirements.txt}
+(numpy 2.5.5, scipy 1.18.1, scikit-learn 1.9.1, statsmodels 0.15.0, pandas 3.1.1, matplotlib 3.11.2);
+gói \texttt{logreg} cài bằng \texttt{pip install -e .}. Toàn bộ thí nghiệm chạy trên CPU.
+\item \textbf{Một lệnh tái lập:} \texttt{.\textbackslash run\_all.ps1} chạy kiểm thử, Phần A, toàn bộ
+Phần C và Phần D (nếu có \texttt{data/messages.csv}); kết quả số lưu ở \texttt{results/*.json|csv|md},
+hình lưu ở \texttt{report/figures/}.
+\item \textbf{Hạt giống ngẫu nhiên:} cố định trong mọi script (Phần A: 2026; Phần C: $\{0,\dots,4\}$;
+Phần D: dữ liệu chia theo thời gian (tất định), bootstrap và lấy mẫu con dùng hạt giống $0..4$).
+\item \textbf{Báo cáo dạng trung bình $\pm$ độ lệch chuẩn} qua 5 hạt giống (Phần C) hoặc 5 phần gập
+(Phần D); siêu tham số \emph{chỉ} chọn trên dữ liệu kiểm định; tập kiểm tra dùng một lần.
+\item \textbf{Kiểm tra pipeline:} \texttt{partD/make\_demo\_data.py} sinh một bộ dữ liệu demo
+\emph{tổng hợp} (1.500 tin ghép từ mẫu câu, có mô phỏng trôi khái niệm và 4\% nhiễu nhãn) chỉ để xác nhận
+pipeline Phần D chạy đầu--cuối; số liệu trên bộ demo \textbf{không} được dùng làm kết quả của báo cáo.
+\item \textbf{Dữ liệu:} dữ liệu đã ẩn danh và thẻ dữ liệu (Phụ lục~\ref{app:datasheet}); dữ liệu thô
+chưa ẩn danh không được lưu trữ hay đưa lên Git (\texttt{.gitignore}).
+\end{itemize}

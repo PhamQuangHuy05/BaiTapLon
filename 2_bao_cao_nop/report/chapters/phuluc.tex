@@ -1,0 +1,37 @@
+\chapter{Khai báo sử dụng công cụ AI tạo sinh}\label{app:ai}
+Theo quy định liêm chính học thuật của học phần, nhóm khai báo phạm vi sử dụng công cụ AI tạo sinh:
+\begin{itemize}
+\item \textbf{Công cụ:} Claude (Anthropic), phiên bản trả phí, thông qua Claude Code. \TODO{xác nhận/bổ sung các công cụ khác nếu có}.
+\item \textbf{Phạm vi:} hỗ trợ soạn khung mã nguồn (\texttt{src/logreg}, \texttt{partA}, \texttt{partC},
+\texttt{partD}), kiểm thử tự động, bản nháp các chứng minh và văn bản báo cáo, mẫu phiếu đồng ý,
+hướng dẫn gán nhãn, thẻ dữ liệu và thẻ mô hình.
+\item \textbf{Phần do nhóm tự thực hiện:} thu thập, ẩn danh hóa, rà soát và gán nhãn dữ liệu Phần D;
+chạy thí nghiệm trên dữ liệu thật; phân tích kết quả và lỗi; \TODO{kiểm tra lại từng chứng minh và
+từng đoạn mã; ghi rõ các chỉnh sửa nhóm đã thực hiện}.
+\item \textbf{Cam kết:} mọi thành viên đã đọc hiểu và có thể giải thích mọi chứng minh, đoạn mã
+trong báo cáo khi được vấn đáp.
+\end{itemize}
+
+\chapter{Thẻ dữ liệu (Datasheet)}\label{app:datasheet}
+Theo khung của Gebru và cộng sự~\cite{gebru}; bản đầy đủ ở \texttt{docs/datasheet.md}.
+\begin{description}[style=nextline,nosep]
+\item[Động cơ] Huấn luyện/đánh giá bộ phân loại 3 lớp tin nhắn tiếng Việt; đo trôi khái niệm.
+\item[Thành phần] \TODO{số tin theo lớp và theo nguồn}; trường \texttt{id, text, label, date, source, double\_labeled};
+PII đã thay bằng thẻ.
+\item[Thu thập] \TODO{nguồn cụ thể, khoảng thời gian}; tình nguyện viên có phiếu đồng ý; không truy cập đường dẫn.
+\item[Gán nhãn] Hướng dẫn v\TODO{}; gán nhãn kép \TODO{\%}; $\kappa=$\TODO{}.
+\item[Lệch mẫu] Tin lừa đảo là các kịch bản đã bị phát hiện công khai; tin hợp lệ lệch về nhóm tuổi sinh viên.
+\item[Sử dụng] Chỉ cho mục đích học tập; không công bố công khai; xóa sau \TODO{ngày}.
+\end{description}
+
+\chapter{Thẻ mô hình (Model card)}\label{app:modelcard}
+Theo Mitchell và cộng sự~\cite{mitchell}; bản đầy đủ ở \texttt{docs/model\_card.md}.
+\begin{description}[style=nextline,nosep]
+\item[Mô hình] Hồi quy logistic đa lớp $L_2$ tự cài đặt (Phần A), TF-IDF n-gram từ (1--2) + ký tự (2--5),
+temperature scaling, quyết định Bayes theo ma trận chi phí Bảng~\ref{tab:cost}. $\lambda=$\TODO{}, $T=$\TODO{}.
+\item[Mục đích] Hỗ trợ cảnh báo tin nhắn đáng ngờ, minh họa học thuật. Không dùng để tự động chặn/xóa tin
+hay làm bằng chứng pháp lý.
+\item[Chỉ số] Xem Bảng~\ref{tab:D-main} (tập kiểm tra là tin mới nhất).
+\item[Rủi ro] Báo động giả với tin OTP/giao dịch thật; suy giảm theo thời gian do kịch bản lừa đảo mới;
+xác suất phải điều chỉnh khi tỷ lệ lừa đảo lúc triển khai khác tập huấn luyện (Mệnh đề~\ref{prop:B6}).
+\end{description}

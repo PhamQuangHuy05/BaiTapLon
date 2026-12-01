@@ -1,0 +1,208 @@
+\chapter{Phần D -- Ứng dụng: phát hiện tin nhắn lừa đảo tiếng Việt}\label{ch:D}
+
+\section{Phát biểu bài toán}
+Đầu vào là văn bản một tin nhắn (SMS hoặc tin nhắn ứng dụng OTT) tiếng Việt; đầu ra là phân phối
+xác suất trên ba lớp \texttt{hop\_le} (hợp lệ), \texttt{quang\_cao} (quảng cáo rác), \texttt{lua\_dao}
+(lừa đảo) và một \emph{hành động} được chọn theo ma trận chi phí. Ba yêu cầu chính: (i) phát hiện
+được nhiều tin lừa đảo ở mức báo động giả thấp; (ii) xác suất đáng tin (hiệu chuẩn) để quyết định nhạy
+chi phí và để điều chỉnh khi tỷ lệ tin lừa đảo lúc triển khai khác tập huấn luyện; (iii) bền vững với
+trôi khái niệm.
+
+\section{Thu thập dữ liệu}\label{sec:D-collect}
+\paragraph{Nguồn.} Mục tiêu tối thiểu 3.000 tin, cân đối ba lớp:
+\begin{enumerate}[nosep]
+\item Bản tin cảnh báo lừa đảo công khai của cơ quan chức năng: \TODO{liệt kê cụ thể các trang/cơ quan và giai đoạn}.
+\item Báo chí trích dẫn nguyên văn tin nhắn lừa đảo/quảng cáo: \TODO{liệt kê}.
+\item Tin nhắn do tình nguyện viên đóng góp \textbf{có phiếu đồng ý bằng văn bản}
+(\texttt{docs/phieu\_dong\_y.md}): người đóng góp tự chọn tin (cả tin hợp lệ, quảng cáo, lừa đảo).
+\end{enumerate}
+\paragraph{Tuân thủ đạo đức và pháp lý.} Chỉ sao chép văn bản tin nhắn được công bố công khai; tôn trọng
+điều khoản sử dụng, \texttt{robots.txt} và giới hạn tần suất của nguồn (thu thập thủ công hoặc bán tự
+động với độ trễ giữa các yêu cầu); \textbf{không truy cập đường dẫn trong tin nhắn}; tuân thủ quy định
+hiện hành về bảo vệ dữ liệu cá nhân. Mỗi bản ghi lưu \texttt{id}, \texttt{text}, \texttt{date} (ngày
+nhận/ngày công bố), \texttt{source}.
+
+\paragraph{Ẩn danh hóa trước khi lưu (\texttt{partD/anonymize.py}).} Biểu thức chính quy thay thế:
+đường dẫn và tên miền $\to$ \texttt{<URL>}; email $\to$ \texttt{<EMAIL>}; số tài khoản sau từ khóa
+(stk, tài khoản, tk) và dãy 8--19 chữ số $\to$ \texttt{<ACCOUNT>}; căn cước 12 số $\to$ \texttt{<ID>};
+số điện thoại di động (0/+84 và 9--10 chữ số, có thể có dấu cách/chấm) và tổng đài 1800/1900
+$\to$ \texttt{<PHONE>}; mã OTP/mã giao dịch sau từ khóa $\to$ \texttt{<CODE>}; số tiền (``5.000.000đ'',
+``500k'', ``50tr'', ``2 triệu'') $\to$ \texttt{<MONEY>}; họ tên sau danh xưng (anh, chị, ông, bà, \dots)
+$\to$ \texttt{<NAME>}. Do nhận dạng tên riêng bằng luật không hoàn hảo, mọi tin còn chuỗi từ viết hoa
+liên tiếp hoặc còn $\ge6$ chữ số được gắn cờ \texttt{needs\_review} và \textbf{rà soát thủ công} trước khi
+lưu; bản thô bị xóa ngay sau đó. \TODO{số tin bị gắn cờ, số tin phải sửa tay}.
+
+\section{Gán nhãn}\label{sec:D-label}
+Hướng dẫn gán nhãn (\texttt{docs/huong\_dan\_gan\_nhan.md}) gồm định nghĩa, dấu hiệu, quy tắc phân
+định ca khó (ví dụ: tin có yêu cầu cung cấp OTP/chuyển tiền cho bên thứ ba luôn là \texttt{lua\_dao};
+tin OTP thật cảnh báo ``không cung cấp mã cho ai'' là \texttt{hop\_le}) và ví dụ cho từng lớp.
+Ít nhất 20\% dữ liệu (lấy mẫu phân tầng theo nguồn) được hai thành viên gán \emph{độc lập}. Mức đồng
+thuận đo bằng hệ số Cohen~\cite{cohen}
+\[
+\kappa=\frac{p_o-p_e}{1-p_e},\qquad p_o=\frac1n\sum_kM_{kk},\quad p_e=\sum_k\frac{M_{k\cdot}}n\cdot\frac{M_{\cdot k}}n,
+\]
+với $M$ là ma trận đồng thuận; khoảng tin cậy 95\% bằng bootstrap 2000 lần (\texttt{partD/labeling.py}).
+Các tin bất đồng do người thứ ba phân xử; quy tắc mới được bổ sung vào hướng dẫn.
+
+\IfFileExists{generated/D_kappa.tex}{\input{generated/D_kappa.tex}}{%
+\begin{table}[H]\centering\small
+\begin{tabular}{lc}\toprule
+Đại lượng & Giá trị\\\midrule
+Tổng số tin (hợp lệ / quảng cáo / lừa đảo) & \TODO{n = \dots\ (\dots / \dots / \dots)}\\
+Số tin gán nhãn kép (tỷ lệ) & \TODO{\dots\ (\dots\%)}\\
+$p_o$, $p_e$ & \TODO{\dots, \dots}\\
+Cohen's $\kappa$ (KTC 95\%) & \TODO{\dots\ [\dots; \dots]}\\
+Số tin phải phân xử & \TODO{\dots}\\\bottomrule
+\end{tabular}
+\caption{Thống kê bộ dữ liệu và mức đồng thuận gán nhãn.}\label{tab:D-kappa}
+\end{table}}
+
+\section{Tiền xử lý và đặc trưng}
+\texttt{partD/text\_norm.py} thực hiện tuần tự:
+\begin{enumerate}[nosep]
+\item Chuẩn hóa Unicode NFC (dữ liệu gõ trên các bàn phím khác nhau có thể ở dạng tổ hợp NFD).
+\item Chuẩn hóa vị trí dấu thanh của vần mở \emph{oa, oe, uy}: ``hoà/hòa'', ``thuỷ/thủy'', ``khoẻ/khỏe''
+được đưa về một dạng (hòa, thủy, khỏe); ngoại lệ ``qu'' (quý, quỷ).
+\item Khử biến thể chính tả cố ý dùng để lách bộ lọc: chữ cái tách bằng dấu chấm/cách
+(``t.a.i k.h.o.a.n'' $\to$ ``tai khoan''), chữ số thay chữ trong từ (``v1p'' $\to$ ``vip'', ``kh0a'' $\to$
+``khoa'', giữ nguyên dạng số+đơn vị như ``50tr''), ký tự lặp (``ngayyyy'' $\to$ ``ngayy'').
+\item Mở rộng từ viết tắt/teencode (ko, dc/đc, stk, ck, sđt, km, lh, cskh, \dots).
+\item Giữ nguyên các thẻ \texttt{<URL>}, \texttt{<PHONE>}, \texttt{<MONEY>}, \dots{} như những token đặc
+trưng (sự có mặt của đường dẫn hay số tiền là tín hiệu mạnh).
+\end{enumerate}
+\textbf{Đặc trưng:} ghép TF-IDF (tần suất dạng $1+\log\mathrm{tf}$) của n-gram từ (1--2, giữ thẻ là một
+token) và n-gram ký tự trong biên từ (2--5, tối đa 50.000 đặc trưng), \texttt{min\_df}$=2$. N-gram ký
+tự bền với lỗi chính tả, thiếu dấu và biến thể cố ý. Bộ vector hóa được khớp \emph{chỉ trên tập huấn
+luyện} của từng lần chia để tránh rò rỉ thông tin (từ vựng và IDF).
+
+\section{Mô hình, hiệu chuẩn và quyết định}
+\begin{itemize}
+\item \textbf{LR-softmax (Phần A):} hồi quy logistic đa lớp với chính quy hóa $L_2$, giải bằng hạ
+gradient + Armijo tự cài đặt (\texttt{SoftmaxRegression}); $\lambda\in\{0{,}1;0{,}3;1;3;10\}$.
+\item \textbf{Naive Bayes đa thức} (scikit-learn), $\alpha\in\{0{,}01;\dots;1\}$.
+\item \textbf{SVM tuyến tính} (scikit-learn \texttt{LinearSVC}), $C\in\{0{,}03;\dots;3\}$.
+\end{itemize}
+Điểm số dạng logit (LR: logit; NB: log-xác suất hậu nghiệm; SVM: lề) được hiệu chuẩn bằng
+\textbf{temperature scaling tự cài đặt} (mục~\ref{sec:A4}) trên một khối hiệu chuẩn riêng.
+Quyết định cuối cùng theo quy tắc Bayes nhạy chi phí $\hat y=\argmin_k\sum_jC_{kj}\hat p_j(x)$
+(Mệnh đề~\ref{prop:B5}) với ma trận chi phí do nhóm đề xuất:
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+Dự đoán $\backslash$ Thật & \texttt{hop\_le} & \texttt{quang\_cao} & \texttt{lua\_dao}\\\midrule
+\texttt{hop\_le} & 0 & 1 & \textbf{20}\\
+\texttt{quang\_cao} & 3 & 0 & 10\\
+\texttt{lua\_dao} & 5 & 1 & 0\\\bottomrule
+\end{tabular}
+\caption{Ma trận chi phí $C_{kj}$ (dự đoán $k$, thật $j$).}\label{tab:cost}
+\end{table}
+\noindent\textbf{Biện luận.} (1) Bỏ lọt tin lừa đảo vào hộp thư chính (chi phí 20) có thể dẫn đến mất
+tiền hoặc lộ tài khoản --- thiệt hại lớn nhất và khó khắc phục. (2) Tin lừa đảo bị xếp vào ``rác''
+(10) ít nguy hiểm hơn vì người dùng ít đọc thư rác, nhưng người dùng không nhận được cảnh báo rõ ràng.
+(3) Cảnh báo nhầm tin hợp lệ là lừa đảo (5) gây hậu quả thật: người dùng có thể bỏ qua OTP hoặc thông
+báo giao dịch thật, và báo động giả lặp lại làm giảm lòng tin vào cảnh báo. (4) Đưa tin hợp lệ vào
+rác (3) làm lỡ tin quan trọng. (5) Nhầm giữa quảng cáo với các lớp khác (1) chỉ gây phiền nhẹ.
+Theo Mệnh đề~\ref{prop:B5}, với bài toán con ``lừa đảo hay hợp lệ'', ngưỡng tương ứng là
+$c_{FP}/(c_{FP}+c_{FN})=5/25=0{,}2$. Vì các con số chi phí mang tính chủ quan, mục~\ref{sec:D-results}
+báo cáo thêm độ nhạy của quyết định khi chi phí bỏ lọt lừa đảo là 10, 20 và 50.
+
+\section{Giao thức đánh giá}\label{sec:D-protocol}
+\begin{enumerate}
+\item \textbf{Chia theo thời gian.} Sắp tin theo \texttt{date}; 20\% tin \emph{mới nhất} làm tập kiểm tra,
+chỉ dùng một lần ở cuối --- đo khả năng chống trôi khái niệm (kịch bản lừa đảo mới).
+\item \textbf{Kiểm định chéo gốc thời gian (5 phần gập).} 80\% còn lại chia 6 khối liên tiếp
+$B_0,\dots,B_5$; phần gập $k$ huấn luyện trên $B_0\cup\dots\cup B_{k-1}$, kiểm định trên $B_k$.
+Siêu tham số được chọn theo F1 macro trung bình trên 5 phần gập (chỉ dùng dữ liệu kiểm định);
+báo cáo trung bình $\pm$ độ lệch chuẩn.
+\item \textbf{Mô hình cuối.} Huấn luyện trên $B_0..B_4$, hiệu chuẩn trên $B_5$, đánh giá trên tập kiểm
+tra; khoảng tin cậy 95\% bằng bootstrap 1000 lần trên tập kiểm tra. Ngoài ra, để báo cáo dạng trung
+bình $\pm$ độ lệch chuẩn trên tập kiểm tra theo quy định, 5 mô hình của 5 phần gập (cùng siêu tham số,
+mỗi mô hình hiệu chuẩn trên khối kiểm định của nó) cũng được đánh giá trên tập kiểm tra.
+\item \textbf{Chỉ số:} F1 macro; \emph{recall lớp lừa đảo tại tỷ lệ báo động giả cố định} (FPR $=1\%$
+và $5\%$ trên các tin không lừa đảo; bất biến với tỷ lệ lớp, xem C.5); ECE top-label (15 thùng) trước
+và sau hiệu chuẩn, ECE nhị phân của $\hat p(\texttt{lua\_dao})$; log-loss; Brier; chi phí kỳ vọng của
+quyết định argmax và quyết định Bayes.
+\end{enumerate}
+
+\section{Kết quả}\label{sec:D-results}
+\IfFileExists{generated/D_main.tex}{}{\TODO{Chạy \texttt{python partD/train\_eval.py --data data/messages.csv --tag real}
+rồi \texttt{python partD/make\_tex\_tables.py --tag real}: các bảng trong chương này tự điền số.}}
+
+\IfFileExists{generated/D_main.tex}{\input{generated/D_main.tex}}{%
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+& LR-softmax (Phần A) & Naive Bayes & SVM tuyến tính\\\midrule
+Siêu tham số chọn & $\lambda=$\TODO{} & $\alpha=$\TODO{} & $C=$\TODO{}\\
+F1 macro kiểm định (5 phần gập) & \TODO{TB $\pm$ ĐLC} & \TODO{} & \TODO{}\\
+F1 macro kiểm tra [KTC 95\%] & \TODO{} & \TODO{} & \TODO{}\\
+Recall lừa đảo @ FPR 1\% & \TODO{} & \TODO{} & \TODO{}\\
+Recall lừa đảo @ FPR 5\% & \TODO{} & \TODO{} & \TODO{}\\
+ECE trước / sau hiệu chuẩn & \TODO{} & \TODO{} & \TODO{}\\
+Nhiệt độ $T$ & \TODO{} & \TODO{} & \TODO{}\\
+Log-loss sau hiệu chuẩn & \TODO{} & \TODO{} & \TODO{}\\
+Chi phí kỳ vọng: argmax / Bayes & \TODO{} & \TODO{} & \TODO{}\\\bottomrule
+\end{tabular}
+\caption{So sánh ba mô hình trên tập kiểm tra (tin mới nhất).}\label{tab:D-main}
+\end{table}}
+
+\IfFileExists{generated/D_cost.tex}{\input{generated/D_cost.tex}}{}
+
+\begin{figure}[H]\centering
+\IfFileExists{figures/D_eval_real.pdf}{\includegraphics[width=\linewidth]{figures/D_eval_real.pdf}}%
+{\fbox{\parbox{0.9\linewidth}{\centering\TODO{hình \texttt{figures/D\_eval\_real.pdf} sinh tự động khi chạy với dữ liệu thật}}}}
+\caption{Trái: biểu đồ độ tin cậy top-label của LR-softmax trước/sau temperature scaling. Giữa: độ tin
+cậy của $\hat p(\texttt{lua\_dao})$ cho ba mô hình. Phải: ma trận nhầm lẫn của quyết định Bayes theo chi phí.}
+\label{fig:D-eval}
+\end{figure}
+
+\paragraph{Thảo luận.} \TODO{(1) mô hình nào tốt nhất theo từng chỉ số và khác biệt có ý nghĩa không
+(KTC chồng lấn?); (2) mức suy giảm từ F1 kiểm định sang F1 kiểm tra --- dấu hiệu trôi khái niệm;
+(3) Naive Bayes thường quá tự tin (nhiệt độ $T\gg1$) do giả thiết độc lập vi phạm mạnh giữa các n-gram
+chồng lấn; SVM cho lề chưa phải xác suất --- hiệu chuẩn cải thiện ECE bao nhiêu; (4) quyết định Bayes
+giảm chi phí kỳ vọng bao nhiêu so với argmax và đánh đổi gì về F1 macro.}
+
+\section{Điều chỉnh khi tỷ lệ tin lừa đảo lúc triển khai thay đổi}
+Tỷ lệ tin lừa đảo trong dữ liệu thu thập $\pi$ (\TODO{giá trị}) cao hơn nhiều so với hộp thư thật.
+Mô phỏng môi trường triển khai bằng cách lấy mẫu con tập kiểm tra sao cho tỷ lệ lừa đảo
+$\pi'\in\{2\%,5\%,10\%,30\%\}$ (5 lần lấy mẫu mỗi mức), rồi so sánh ba cách dùng xác suất của
+LR-softmax đã hiệu chuẩn: (a) không điều chỉnh; (b) điều chỉnh theo Mệnh đề~\ref{prop:B6} với $\pi'$
+đã biết (dạng đa lớp, giữ tỷ lệ hợp lệ:quảng cáo như tập huấn luyện); (c) điều chỉnh với $\pi'$ ước
+lượng bằng EM từ dữ liệu không nhãn~\cite{saerens}. Đánh giá log-loss, ECE nhị phân của
+$\hat p(\texttt{lua\_dao})$ và chi phí kỳ vọng với ngưỡng $0{,}2$.
+
+\IfFileExists{generated/D_shift.tex}{\input{generated/D_shift.tex}}{%
+\begin{table}[H]\centering\small
+\begin{tabular}{clccc}\toprule
+$\pi'$ & Cách dùng xác suất & Log-loss & ECE & Chi phí kỳ vọng\\\midrule
+2\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\
+5\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\
+10\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\
+30\% & không điều chỉnh / $\pi'$ đã biết / EM & \TODO{} & \TODO{} & \TODO{}\\\bottomrule
+\end{tabular}
+\caption{Hiệu quả của điều chỉnh tỷ lệ lớp (trung bình $\pm$ độ lệch chuẩn qua 5 lần lấy mẫu con).}
+\end{table}}
+\TODO{Nhận xét: điều chỉnh có giảm log-loss/ECE không khi $\pi'$ nhỏ; EM ước lượng $\pi'$ chính xác
+đến đâu; nếu điều chỉnh không giúp ích, đối chiếu với giả thiết ``$p(x\mid y)$ không đổi'' của B.6 ---
+lấy mẫu con giữ nguyên $p(x\mid y)$ nên sai lệch còn lại đến từ hiệu chuẩn chưa hoàn hảo.}
+
+\section{Phân tích đặc trưng và lỗi}
+Với softmax, trọng số chỉ định danh sai khác một hằng số giữa các lớp, nên chúng tôi xếp hạng đặc
+trưng theo tương phản $w_{jk}-\frac13\sum_lw_{jl}$.
+\IfFileExists{generated/D_features.tex}{\input{generated/D_features.tex}}{}
+\TODO{Nhận xét bảng đặc trưng, ví dụ: thẻ \texttt{<URL>}, \texttt{<MONEY>},
+``xác minh'', ``khóa'', ``phí'' cho lớp lừa đảo; ``soạn'', ``tc gửi'' (cú pháp từ chối) cho quảng cáo;
+``otp'', ``không cung cấp'' cho hợp lệ.}
+
+\TODO{Phân tích $\ge10$ lỗi điển hình từ \texttt{results/partD\_errors\_real.csv}, phân loại nguyên
+nhân: kịch bản lừa đảo mới chưa có trong tập huấn luyện; tin OTP thật bị nhầm; quảng cáo vay tiền
+``gần lừa đảo''; lỗi chuẩn hóa/che PII; nhãn sai.}
+
+\section{Hạn chế và hướng phát triển}
+\begin{itemize}[nosep]
+\item Tin lừa đảo từ bản tin cảnh báo/báo chí là các kịch bản \emph{đã bị phát hiện}; tin hợp lệ lệch về
+nhóm tình nguyện viên (sinh viên). Đánh giá trên tin mới nhất chỉ phản ánh một phần trôi khái niệm thực.
+\item Mô hình túi n-gram không nắm ngữ nghĩa sâu; có thể bổ sung mô hình ngôn ngữ tiền huấn luyện tiếng
+Việt (PhoBERT) làm đặc trưng, vẫn giữ lớp hồi quy logistic và quy trình hiệu chuẩn/quyết định ở trên.
+\item Hiệu chuẩn và điều chỉnh tỷ lệ lớp cần được làm lại định kỳ khi triển khai; nên theo dõi
+$\hat\pi'$ bằng EM như một chỉ báo cảnh báo sớm thay đổi phân phối.
+\end{itemize}

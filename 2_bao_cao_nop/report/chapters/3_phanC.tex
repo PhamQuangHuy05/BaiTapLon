@@ -1,0 +1,176 @@
+\chapter{Phần C -- Bài tập}\label{ch:C}
+
+Mỗi bài có một script trong \texttt{partC/}; các thí nghiệm ngẫu nhiên lặp lại với 5 hạt giống
+$\{0,1,2,3,4\}$ và báo cáo trung bình $\pm$ độ lệch chuẩn.
+
+\section{C.1 -- Hai bước Newton tính tay}\label{sec:C1}
+Dữ liệu $x=(-2,-1,0,1,2)$, $y=(0,0,1,0,1)$, mô hình $\Prob(y=1\mid x)=\sigma(w_0+w_1x)$, ma trận thiết
+kế $X=[\mathbf 1,x]$. Ta có $\sum_i1=5$, $\sum_ix_i=0$, $\sum_ix_i^2=10$.
+
+\paragraph{Bước 1, từ $w^{(0)}=(0,0)$.} $p_i=\sigma(0)=\frac12$ với mọi $i$, $s_i=\frac14$.
+\[
+p-y=\big(\tfrac12,\tfrac12,-\tfrac12,\tfrac12,-\tfrac12\big),\quad
+g=X\tp(p-y)=\begin{pmatrix}\sum_i(p_i-y_i)\\\sum_ix_i(p_i-y_i)\end{pmatrix}
+=\begin{pmatrix}\frac12\\-1-\frac12+0+\frac12-1\end{pmatrix}=\begin{pmatrix}0{,}5\\-2\end{pmatrix},
+\]
+\[
+H=\tfrac14X\tp X=\tfrac14\begin{pmatrix}5&0\\0&10\end{pmatrix}=\begin{pmatrix}1{,}25&0\\0&2{,}5\end{pmatrix},\qquad
+w^{(1)}=w^{(0)}-H^{-1}g=-\begin{pmatrix}0{,}5/1{,}25\\-2/2{,}5\end{pmatrix}=\begin{pmatrix}-0{,}4\\0{,}8\end{pmatrix}.
+\]
+Log-hợp lý âm giảm từ $\ell(w^{(0)})=5\log2=3{,}465736$ xuống $\ell(w^{(1)})=2{,}479523$.
+
+\paragraph{Bước 2, từ $w^{(1)}=(-0{,}4;\,0{,}8)$.} $z_i=-0{,}4+0{,}8x_i=(-2;-1{,}2;-0{,}4;0{,}4;1{,}2)$,
+\[
+p=(0{,}119203;\ 0{,}231475;\ 0{,}401312;\ 0{,}598688;\ 0{,}768525),\quad
+s=p(1-p)=(0{,}104994;\ 0{,}177894;\ 0{,}240261;\ 0{,}240261;\ 0{,}177894).
+\]
+\[
+g=\begin{pmatrix}\sum(p_i-y_i)\\\sum x_i(p_i-y_i)\end{pmatrix}=\begin{pmatrix}0{,}119203\\-0{,}334144\end{pmatrix},\qquad
+H=\begin{pmatrix}\sum s_i&\sum x_is_i\\\sum x_is_i&\sum x_i^2s_i\end{pmatrix}
+=\begin{pmatrix}0{,}941304&0{,}208168\\0{,}208168&1{,}549707\end{pmatrix}.
+\]
+Giải $H\delta=g$: $\det H=0{,}941304\cdot1{,}549707-0{,}208168^2=1{,}415411$,
+\[
+\delta=\frac1{\det H}\begin{pmatrix}1{,}549707&-0{,}208168\\-0{,}208168&0{,}941304\end{pmatrix}g
+=\begin{pmatrix}0{,}179656\\-0{,}239750\end{pmatrix},\qquad
+w^{(2)}=w^{(1)}-\delta=\begin{pmatrix}-0{,}579656\\1{,}039750\end{pmatrix}.
+\]
+$\ell(w^{(2)})=2{,}423599$. Chạy IRLS đến hội tụ (6 vòng) cho MLE
+$\hat w=(-0{,}622690;\ 1{,}090426)$ với $\ell(\hat w)=2{,}421967$: sau hai bước, sai lệch hệ số đã dưới
+$0{,}06$ và sai lệch hàm mục tiêu dưới $1{,}7\cdot10^{-3}$, minh họa hội tụ bậc hai. Mọi số trên được
+kiểm tra bằng \texttt{partC/c1\_newton\_by\_hand.py}. (Dữ liệu không khả tách vì điểm $x=0$ mang nhãn
+1 nằm giữa hai điểm nhãn 0, nên MLE tồn tại --- phù hợp Mệnh đề~\ref{prop:B2}.)
+
+\section{C.2 -- ECE, điểm Brier và phân rã Murphy}\label{sec:C2}
+
+\paragraph{Phân rã Murphy.} Nhóm $n$ dự báo thành $K$ nhóm, nhóm $k$ có $n_k$ phần tử cùng giá trị dự báo
+$f_k$ và tần suất quan sát $\bar o_k$; $\bar o$ là tần suất chung. Khi đó
+\[
+\mathrm{BS}=\underbrace{\frac1n\sum_kn_k(f_k-\bar o_k)^2}_{\text{REL (độ tin cậy)}}
+-\underbrace{\frac1n\sum_kn_k(\bar o_k-\bar o)^2}_{\text{RES (độ phân giải)}}
++\underbrace{\bar o(1-\bar o)}_{\text{UNC (độ bất định)}}.
+\]
+\emph{Chứng minh.} Trong nhóm $k$, vì $o_i\in\{0,1\}$:
+$\sum_{i\in k}(f_k-o_i)^2=n_k(f_k-\bar o_k)^2+\sum_{i\in k}(o_i-\bar o_k)^2=n_k(f_k-\bar o_k)^2+n_k\bar o_k(1-\bar o_k)$.
+Theo luật phương sai toàn phần, $\bar o(1-\bar o)=\frac1n\sum_kn_k\bar o_k(1-\bar o_k)+\frac1n\sum_kn_k(\bar o_k-\bar o)^2$.
+Cộng các nhóm và thế vào được đẳng thức. Khi gộp theo \emph{thùng} (giá trị dự báo trong thùng không
+bằng nhau) đẳng thức chỉ còn xấp xỉ, với phần dư là phương sai dự báo trong thùng.
+
+\paragraph{Kết quả.} \TODO{Thay bảng minh họa bằng bảng 20 xác suất do giảng viên cung cấp:
+lưu vào \texttt{data/c2\_table.csv} (cột \texttt{p,y}) rồi chạy lại \texttt{partC/c2\_calibration\_table.py};
+cập nhật Bảng~\ref{tab:C2} và các số dưới đây.} Với bảng minh họa (20 dự báo
+$p\in\{0{,}05;\dots;0{,}95\}$, 11 nhãn dương), $M=5$ thùng đều:
+
+\begin{table}[H]\centering\small
+\begin{tabular}{cccccc}\toprule
+Thùng & $|B_m|$ & $\mathrm{conf}(B_m)$ & $\mathrm{acc}(B_m)$ & $|\mathrm{acc}-\mathrm{conf}|$ & $\frac{|B_m|}{n}|\cdot|$\\\midrule
+$[0;0{,}2)$ & 3 & 0,083 & 0,333 & 0,250 & 0,0375\\
+$[0{,}2;0{,}4)$ & 4 & 0,275 & 0,250 & 0,025 & 0,0050\\
+$[0{,}4;0{,}6)$ & 5 & 0,500 & 0,600 & 0,100 & 0,0250\\
+$[0{,}6;0{,}8)$ & 3 & 0,700 & 0,667 & 0,033 & 0,0050\\
+$[0{,}8;1]$ & 5 & 0,880 & 0,800 & 0,080 & 0,0200\\\midrule
+\multicolumn{5}{r}{ECE} & \textbf{0,0925}\\\bottomrule
+\end{tabular}
+\caption{ECE với $M=5$ (bảng minh họa).}\label{tab:C2}
+\end{table}
+Điểm Brier $=0{,}21363$. Phân rã Murphy theo từng giá trị dự báo phân biệt (đẳng thức đúng tuyệt đối):
+REL $=0{,}16363$, RES $=0{,}19750$, UNC $=\bar o(1-\bar o)=0{,}55\cdot0{,}45=0{,}24750$, và
+$0{,}16363-0{,}19750+0{,}24750=0{,}21363$ (phần dư $0$). Theo 5 thùng: REL $=0{,}01235$,
+RES $=0{,}04917$, UNC $=0{,}24750$, phần dư $0{,}00294$. Nhận xét: với $n=20$, gần như mỗi giá trị dự
+báo chỉ có 1--2 mẫu nên REL ``theo giá trị'' rất lớn (bị nhiễu chi phối); gộp thùng làm REL nhỏ đi
+nhưng đánh đổi bằng phần dư. ECE và REL đều là ước lượng chệch, phụ thuộc cách chia thùng --- cần
+thận trọng khi so sánh mô hình trên tập nhỏ (ở Phần D chúng tôi báo cáo ECE kèm khoảng tin cậy bootstrap).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth]{figures/C2_reliability.pdf}
+\caption{Biểu đồ độ tin cậy cho bảng C.2 (minh họa).}
+\end{figure}
+
+\section{C.3 -- Dữ liệu khả tách: quỹ đạo $\|w_k\|$}\label{sec:C3}
+Sinh $x\sim\mathcal N(0,I_2)$, nhãn $y=\mathbf 1\{2x_1-x_2>0\}$, chỉ giữ các điểm có
+$|2x_1-x_2|>0{,}3$ (dữ liệu khả tách chặt). Chạy hạ gradient bước $1/L$, $L=\|X\|_2^2/4+\lambda$,
+$10^5$ vòng, với $\lambda\in\{0;0{,}1;1\}$ (hệ số chặn không phạt), 5 hạt giống.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/C3_separable.pdf}
+\caption{Trái: $\|w_k\|$ theo $k$ (thang log), trung bình $\pm$ độ lệch chuẩn qua 5 hạt giống.
+Phải: IRLS không chính quy hóa (có giảm nửa bước) trên cùng loại dữ liệu.}
+\label{fig:C3}
+\end{figure}
+
+\begin{itemize}
+\item $\lambda=0$: $\|w_k\|$ tăng không giới hạn, tuyến tính theo $\log k$ ở nửa sau quỹ đạo với độ dốc
+$\mathrm d\|w_k\|/\mathrm d\log k=4{,}68\pm0{,}45$; sau $10^5$ vòng $\|w\|=37{,}2\pm3{,}0$ và vẫn tăng.
+IRLS tăng $\|w_k\|$ gần như tuyến tính theo số vòng (mỗi bước Newton nhân đôi ``độ tự tin'') cho đến khi
+$s_i$ chạm ngưỡng số học.
+\item $\lambda=0{,}1$: $\|w\|\to7{,}56\pm0{,}37$; $\lambda=1$: $\|w\|\to3{,}66\pm0{,}07$ --- hội tụ về nghiệm
+duy nhất hữu hạn.
+\end{itemize}
+Kết quả khớp Mệnh đề~\ref{prop:B2} (không có MLE, mọi dãy cực tiểu hóa có chuẩn $\to\infty$) và
+Mệnh đề~\ref{prop:B1}(c). Tốc độ $\log k$ phù hợp kết quả của Soudry và cộng sự~\cite{soudry}: khi
+$\|w\|\approx r$, gradient có độ lớn cỡ $e^{-r\gamma}$ ($\gamma$ là lề), nên $r$ chỉ tăng như $\log k/\gamma$.
+
+\section{C.4 -- Trọng số lớp dịch logit một lượng $\log(a_1/a_0)$}
+
+\begin{proposition}
+Huấn luyện với trọng số $a_1>0$ cho mẫu dương, $a_0>0$ cho mẫu âm. Ở mức tổng thể, dự báo tối ưu
+theo log-loss có trọng số thỏa $\logit q^\star(x)=\logit\eta(x)+\log(a_1/a_0)$.
+\end{proposition}
+\begin{proof}
+Rủi ro có trọng số là $\E_X\big[a_1\eta(X)(-\log q(X))+a_0(1-\eta(X))(-\log(1-q(X)))\big]$; cực tiểu
+hóa theo từng $x$. Đạo hàm theo $q$: $-a_1\eta/q+a_0(1-\eta)/(1-q)=0\iff
+q^\star=\frac{a_1\eta}{a_1\eta+a_0(1-\eta)}$ (hàm lồi theo $q$ nên đây là cực tiểu). Do đó
+$\frac{q^\star}{1-q^\star}=\frac{a_1}{a_0}\cdot\frac{\eta}{1-\eta}$, lấy logarit được điều phải chứng minh.
+\end{proof}
+Nếu mô hình logistic đúng ($\logit\eta=b_0+b\tp x$) thì $q^\star$ vẫn thuộc họ logistic: chỉ hệ số
+chặn dịch $\log(a_1/a_0)$, các hệ số khác giữ nguyên. Liên hệ B.5: chọn $a_1=c_{FN}$, $a_0=c_{FP}$ thì
+quy tắc ``$q^\star\ge\frac12$'' $\iff\logit\eta\ge\log\frac{c_{FP}}{c_{FN}}\iff\eta\ge\frac{c_{FP}}{c_{FP}+c_{FN}}$ ---
+trùng đúng ngưỡng Bayes. Nói cách khác, \emph{huấn luyện có trọng số lớp tương đương đổi ngưỡng},
+nhưng làm xác suất mất hiệu chuẩn (cần dịch ngược $-\log(a_1/a_0)$ nếu muốn dùng xác suất).
+
+\paragraph{Kiểm chứng số học.} $n=200\,000$, $\logit\eta=-1+1{,}5x_1-0{,}8x_2$, IRLS (Phần A) có trọng
+số mẫu, 5 hạt giống:
+
+\begin{table}[H]\centering\small
+\begin{tabular}{cccc}\toprule
+$(a_1,a_0)$ & dịch hệ số chặn (TB $\pm$ ĐLC) & lý thuyết $\log(a_1/a_0)$ & thay đổi lớn nhất của hệ số góc\\\midrule
+$(2,1)$ & $0{,}69313\pm0{,}00044$ & $0{,}69315$ & $0{,}0019$\\
+$(5,1)$ & $1{,}60933\pm0{,}00084$ & $1{,}60944$ & $0{,}0042$\\
+$(10,1)$ & $2{,}30239\pm0{,}00102$ & $2{,}30259$ & $0{,}0057$\\
+$(1,4)$ & $-1{,}38637\pm0{,}00136$ & $-1{,}38629$ & $0{,}0046$\\\bottomrule
+\end{tabular}
+\end{table}
+\noindent Với $c_{FP}=1$, $c_{FN}=5$: quyết định của mô hình có trọng số $(5,1)$ với ngưỡng $0{,}5$ trùng
+quyết định của mô hình không trọng số với ngưỡng $1/6$ ở $99{,}954\%\pm0{,}006\%$ số mẫu (sai khác do
+dao động mẫu hữu hạn của hệ số góc).
+
+\section{C.5 -- ROC và precision--recall khi lớp dương hiếm dần}
+Điểm số $s\mid y=1\sim\mathcal N(1{,}5;1)$, $s\mid y=0\sim\mathcal N(0;1)$, tỷ lệ lớp dương
+$\pi\in\{50\%,20\%,5\%,1\%\}$, $N=100\,000$, 5 hạt giống.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{cccc}\toprule
+$\pi$ & AUC-ROC & AP (diện tích PR) & precision tại TPR $=0{,}8$ (lý thuyết)\\\midrule
+50\% & $0{,}8548\pm0{,}0009$ & $0{,}8528\pm0{,}0008$ & 0,758\\
+20\% & $0{,}8555\pm0{,}0011$ & $0{,}6390\pm0{,}0041$ & 0,439\\
+5\%  & $0{,}8538\pm0{,}0029$ & $0{,}3329\pm0{,}0059$ & 0,142\\
+1\%  & $0{,}8563\pm0{,}0025$ & $0{,}1138\pm0{,}0031$ & 0,031\\\bottomrule
+\end{tabular}
+\caption{AUC lý thuyết $=\Phi(1{,}5/\sqrt2)=0{,}8556$ không phụ thuộc $\pi$.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/C5_roc_pr.pdf}
+\caption{ROC gần như trùng nhau; đường PR sụp xuống khi $\pi$ giảm.}
+\end{figure}
+
+\paragraph{Giải thích.} $\mathrm{TPR}(t)=\Prob(s>t\mid Y=1)$ và $\mathrm{FPR}(t)=\Prob(s>t\mid Y=0)$
+chỉ phụ thuộc phân phối \emph{có điều kiện} của điểm số, nên đường ROC và
+$\mathrm{AUC}=\Prob(s^+>s^-)$ bất biến với $\pi$. Ngược lại
+\[
+\mathrm{precision}(t)=\frac{\pi\,\mathrm{TPR}(t)}{\pi\,\mathrm{TPR}(t)+(1-\pi)\,\mathrm{FPR}(t)}
+\]
+phụ thuộc trực tiếp $\pi$: khi $\pi\to0$, cùng một FPR nhỏ cũng tạo ra số báo động giả áp đảo số
+phát hiện đúng. Hệ quả cho Phần D: tỷ lệ tin lừa đảo trong hộp thư thực tế thấp hơn nhiều so với tập
+dữ liệu thu thập có chủ đích, nên (i) báo cáo recall tại FPR cố định (đại lượng bất biến với $\pi$) và
+(ii) precision/chi phí kỳ vọng phải được tính lại theo $\pi'$ triển khai (Mệnh đề~\ref{prop:B6}).
