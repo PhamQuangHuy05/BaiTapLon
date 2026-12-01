@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# Thư mục nội bộ nhóm: không nộp
+3_noi_bo_nhom/
+# Dữ liệu thô CHƯA ẩn danh tuyệt đối không đưa lên Git
+1_ma_nguon/data/raw/
+1_ma_nguon/data/*_raw.*
+# Kết quả chạy thử trên dữ liệu DEMO (tạo lại được bằng .\run_all.ps1 -Demo)
+1_ma_nguon/data/demo_messages.csv
+1_ma_nguon/results/*demo*
+2_bao_cao_nop/report/figures/*demo*
+# File nén để tải lên Overleaf (tạo lại từ thư mục report/)
+2_bao_cao_nop/report_overleaf.zip
+# Sản phẩm biên dịch LaTeX
+2_bao_cao_nop/report/*.aux
+2_bao_cao_nop/report/*.log
+2_bao_cao_nop/report/*.out
+2_bao_cao_nop/report/*.toc
+2_bao_cao_nop/report/*.synctex.gz
+
+# File workspace của VS Code
+*.code-workspace
