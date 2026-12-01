@@ -35,7 +35,9 @@ nhận/ngày công bố), \texttt{source}.
 đường dẫn và tên miền $\to$ \texttt{<URL>}; email $\to$ \texttt{<EMAIL>}; số tài khoản sau từ khóa
 (stk, tài khoản, tk) và dãy 8--19 chữ số $\to$ \texttt{<ACCOUNT>}; căn cước 12 số $\to$ \texttt{<ID>};
 số điện thoại di động (0/+84 và 9--10 chữ số, có thể có dấu cách/chấm) và tổng đài 1800/1900
-$\to$ \texttt{<PHONE>}; mã OTP/mã giao dịch sau từ khóa $\to$ \texttt{<CODE>}; số tiền (``5.000.000đ'',
+$\to$ \texttt{<PHONE>}; mã OTP/mã giao dịch sau từ khóa (phải chứa chữ số, để không che nhầm từ thường như
+``marketing'') và chuỗi mã ngẫu nhiên chữ--số xen kẽ dài $\ge8$ ký tự $\to$ \texttt{<CODE>}; tên đăng nhập
+(sau ``account/user'', hoặc dạng tài khoản cáp quang của nhà mạng) $\to$ \texttt{<ACCOUNT>}; số tiền (``5.000.000đ'',
 ``500k'', ``50tr'', ``2 triệu'') $\to$ \texttt{<MONEY>}; họ tên sau danh xưng (anh, chị, ông, bà, \dots)
 $\to$ \texttt{<NAME>}. Do nhận dạng tên riêng bằng luật không hoàn hảo, mọi tin còn chuỗi từ viết hoa
 liên tiếp hoặc còn $\ge6$ chữ số được gắn cờ \texttt{needs\_review} và \textbf{rà soát thủ công} trước khi

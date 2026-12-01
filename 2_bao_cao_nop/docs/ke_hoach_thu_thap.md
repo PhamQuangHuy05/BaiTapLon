@@ -37,14 +37,13 @@
 
 ## 3. Quy trình cho tin tự thu thập
 
-1. Mỗi người chép văn bản tin vào tệp riêng `1_ma_nguon/data/raw/nhom_thu_thap_<Ten>.csv`
-   (vd. `nhom_thu_thap_Huy.csv`; mở tệp mẫu `data/mau_nhom_thu_thap.csv` bằng Excel rồi *Lưu thành* tên đó, giữ
-   định dạng CSV UTF-8), cột `id,text,date,source,url,partial,ghi_chu`
-   (`id` riêng từng người: `huy_0001`, `trinh_0001`, `quang_0001`; `source` ∈ `tinh_nguyen_vien`, `bao_chi`, `canh_bao_co_quan`;
-   `date` = ngày nhận hoặc ngày đăng bài, dạng `YYYY-MM-DD`). Thư mục `data/raw/` **không** đưa lên Git.
+1. Mỗi người chép văn bản tin vào tệp riêng `1_ma_nguon/data/raw/nhom_thu_thap_<Ten>.xlsx`
+   (vd. `nhom_thu_thap_Huy.xlsx`; mở tệp mẫu `data/mau_nhom_thu_thap.xlsx` bằng Excel rồi *Lưu thành* tên đó, dạng Excel .xlsx), cột `id,text,date,source,url,partial,ghi_chu`
+   (`id` **để trống**, máy tự đánh số `huy_0010`, `trinh_0001`...; `source` ∈ `tinh_nguyen_vien`, `bao_chi`, `canh_bao_co_quan`;
+   `date` = ngày nhận hoặc ngày đăng bài, dạng `25/11/2026` hoặc `2026-11-25`). Thư mục `data/raw/` **không** đưa lên Git.
 2. **Không mở** đường dẫn trong tin.
 3. Ghép với bộ nền và che thông tin cá nhân:
-   `python partD/import_hf.py --append data/raw/nhom_thu_thap_Trinh.csv data/raw/nhom_thu_thap_Huy.csv data/raw/nhom_thu_thap_Quang.csv`
+   `python partD/import_hf.py --append data/raw/nhom_thu_thap_Trinh.xlsx data/raw/nhom_thu_thap_Huy.xlsx data/raw/nhom_thu_thap_Quang.xlsx`
    (ghi đè `data/raw_anon.csv`; **đừng** chạy `anonymize.py` trực tiếp lên `raw_anon.csv`).
    Tệp của Huy đã có sẵn 9 tin lừa đảo trích từ báo; 7 tin `partial=1` bị cắt dở, phải mở bài gốc chép đủ hoặc xóa.
 4. Soát tay mọi dòng `needs_review = True`. Chỗ cần che thêm ghi vào `1_ma_nguon/data/raw/soat_tay.csv`
