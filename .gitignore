@@ -28,3 +28,6 @@ __pycache__/
 2_bao_cao_nop/report/*.fls
 2_bao_cao_nop/report/*.fdb_latexmk
 2_bao_cao_nop/report/**/*.aux
+
+# Tệp khóa tạm của Excel/Word khi đang mở
+~$*
