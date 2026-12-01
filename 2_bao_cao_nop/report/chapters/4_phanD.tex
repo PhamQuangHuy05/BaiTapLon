@@ -9,13 +9,22 @@ chi phí và để điều chỉnh khi tỷ lệ tin lừa đảo lúc triển k
 trôi khái niệm.
 
 \section{Thu thập dữ liệu}\label{sec:D-collect}
-\paragraph{Nguồn.} Mục tiêu tối thiểu 3.000 tin, cân đối ba lớp:
+\paragraph{Nguồn.} Mục tiêu tối thiểu 3.000 tin thật, đủ ba lớp:
 \begin{enumerate}[nosep]
-\item Bản tin cảnh báo lừa đảo công khai của cơ quan chức năng: \TODO{liệt kê cụ thể các trang/cơ quan và giai đoạn}.
-\item Báo chí trích dẫn nguyên văn tin nhắn lừa đảo/quảng cáo: \TODO{liệt kê}.
-\item Tin nhắn do tình nguyện viên đóng góp \textbf{có phiếu đồng ý bằng văn bản}
-(\path{2_bao_cao_nop/docs/phieu_dong_y.md}): người đóng góp tự chọn tin (cả tin hợp lệ, quảng cáo, lừa đảo).
+\item \textbf{Dữ liệu nền:} bộ SMS tiếng Việt công khai của Tran và cộng sự~\cite{tran_sms}
+(Hugging Face \path{trannguyenthaituan/vietnamese_sms_dataset}, giấy phép CC BY 4.0): 2.991 tin thật,
+người gửi đã đồng ý, đã che thông tin cá nhân, có ngày nhận, gán 2 nhãn (hợp lệ / rác--lừa đảo).
+Sau khi bỏ 362 tin trùng nguyên văn còn 2.629 tin. Vì bộ gốc gộp quảng cáo và lừa đảo, nhóm
+\emph{gán lại toàn bộ} thành ba lớp theo hướng dẫn của mình (mục~\ref{sec:D-label}); nhãn gốc chỉ dùng để
+lấy mẫu phân tầng.
+\item \textbf{Tin nhóm tự thu thập} (\TODO{số tin}, ngày nhận sau 03/8/2026): tin do tình nguyện viên đóng góp
+\textbf{có phiếu đồng ý bằng văn bản} (\path{2_bao_cao_nop/docs/phieu_dong_y.md}) và tin trích nguyên văn
+trong báo chí, bản tin cảnh báo công khai (\TODO{liệt kê nguồn}).
 \end{enumerate}
+Nguồn tự thu thập là bắt buộc chứ không chỉ để đủ số lượng: ngày trong bộ nền là theo đợt thu thập, và
+hai tuần cuối (27/7--03/8/2026, 840 tin) \emph{không có} tin rác/lừa đảo nào. Nếu chỉ dùng bộ nền, 20\% tin
+mới nhất dành cho kiểm tra sẽ không chứa lớp \texttt{lua\_dao}; tin tự thu thập (mới hơn) tạo nên phần lớn
+tập kiểm tra.
 \paragraph{Tuân thủ đạo đức và pháp lý.} Chỉ sao chép văn bản tin nhắn được công bố công khai; tôn trọng
 điều khoản sử dụng, \texttt{robots.txt} và giới hạn tần suất của nguồn (thu thập thủ công hoặc bán tự
 động với độ trễ giữa các yêu cầu); \textbf{không truy cập đường dẫn trong tin nhắn}; tuân thủ quy định
@@ -30,7 +39,11 @@ $\to$ \texttt{<PHONE>}; mã OTP/mã giao dịch sau từ khóa $\to$ \texttt{<CO
 ``500k'', ``50tr'', ``2 triệu'') $\to$ \texttt{<MONEY>}; họ tên sau danh xưng (anh, chị, ông, bà, \dots)
 $\to$ \texttt{<NAME>}. Do nhận dạng tên riêng bằng luật không hoàn hảo, mọi tin còn chuỗi từ viết hoa
 liên tiếp hoặc còn $\ge6$ chữ số được gắn cờ \texttt{needs\_review} và \textbf{rà soát thủ công} trước khi
-lưu; bản thô bị xóa ngay sau đó. \TODO{số tin bị gắn cờ, số tin phải sửa tay}.
+lưu; bản thô bị xóa ngay sau đó. Với bộ nền, 76/2.629 tin bị gắn cờ; phần lớn là địa danh
+(``Hồ Chí Minh'', ``Hà Nội''), tên người nổi tiếng hoặc chữ viết hoa trong quảng cáo. 10 tin thật sự còn sót
+thông tin cá nhân và được che thêm: họ tên kèm ngày sinh, tên chủ tài khoản nhận tiền, tên người liên hệ,
+địa chỉ nhà, mã vé và phần còn lại của số điện thoại. Các chỗ sửa tay lưu trong \path{data/raw/soat_tay.csv}
+và được áp lại mỗi khi chạy \path{partD/import_hf.py}. Tin tự thu thập: \TODO{số tin bị gắn cờ, số tin phải sửa tay}.
 
 \section{Gán nhãn}\label{sec:D-label}
 Hướng dẫn gán nhãn (\path{2_bao_cao_nop/docs/huong_dan_gan_nhan.md}) gồm định nghĩa, dấu hiệu, quy tắc phân
