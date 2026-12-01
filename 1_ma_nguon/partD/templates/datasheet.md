@@ -29,13 +29,19 @@
 - **Thông tin nhạy cảm:** số điện thoại, số tài khoản/thẻ, căn cước, mã OTP/mã giao dịch, số tiền, đường dẫn,
   email, họ tên đã được thay bằng `<PHONE> <ACCOUNT> <ID> <CODE> <MONEY> <URL> <EMAIL> <NAME>`, sau đó
   rà soát thủ công các tin bị gắn cờ `needs_review`.
-- **Lệch mẫu đã biết:** tin lừa đảo lấy từ bản tin cảnh báo và báo chí là các kịch bản *đã bị phát hiện công
-  khai*; tin hợp lệ và quảng cáo do tình nguyện viên đóng góp lệch về nhóm tuổi sinh viên.
+- **Lệch mẫu đã biết:** ngày trong bộ nền là theo đợt thu thập (hai tuần cuối chỉ có tin hợp lệ), nên tập
+  kiểm tra theo thời gian chủ yếu gồm tin nhóm tự thu; tin lừa đảo lấy từ bản tin cảnh báo và báo chí là các
+  kịch bản *đã bị phát hiện công khai*; tin tình nguyện viên đóng góp lệch về nhóm tuổi sinh viên.
 
 ## 3. Quy trình thu thập
-- **Nguồn:** (1) bản tin cảnh báo lừa đảo công khai của cơ quan chức năng; (2) báo chí trích dẫn nguyên văn
-  tin nhắn (kể cả chép lại từ ảnh chụp màn hình, có ghi đường dẫn bài); (3) tình nguyện viên tự chọn tin
-  trong điện thoại của mình, có ký phiếu đồng ý (`phieu_dong_y.md`).
+- **Nguồn:** (1) **bộ nền** — bộ SMS tiếng Việt công khai của Tran và cộng sự (2026, *IEEE Access*),
+  <https://huggingface.co/datasets/trannguyenthaituan/vietnamese_sms_dataset>, giấy phép **CC BY 4.0**:
+  tin thật, người gửi đã đồng ý, đã che thông tin cá nhân; nhóm bỏ tin trùng nguyên văn, chạy lại công cụ che
+  của nhóm và **gán lại toàn bộ** từ 2 nhãn gốc sang 3 lớp; (2) tình nguyện viên tự chọn tin trong điện thoại
+  của mình, có ký phiếu đồng ý (`phieu_dong_y.md`); (3) báo chí và bản tin cảnh báo công khai trích nguyên văn
+  tin nhắn (kể cả chép lại từ ảnh chụp màn hình, có ghi đường dẫn bài).
+- **Giấy phép phần dữ liệu nền:** CC BY 4.0 — được phân phối lại phiên bản đã sửa, kèm ghi nguồn và nêu rõ
+  các thay đổi (bỏ trùng, che lại, gán lại 3 lớp).
 - **Tuân thủ:** chỉ chép văn bản tin nhắn đã công bố công khai; tôn trọng điều khoản sử dụng, `robots.txt`
   và giới hạn tần suất truy cập của trang nguồn; **không truy cập** đường dẫn nằm trong tin nhắn.
 - **Ẩn danh trước khi lưu:** `1_ma_nguon/partD/anonymize.py`; dữ liệu thô chưa ẩn danh bị xóa ngay sau khi

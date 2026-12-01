@@ -60,16 +60,25 @@ rồi chạy `python partC/c2_calibration_table.py`: bảng, số liệu và hì
 
 ## Quy trình dữ liệu Phần D (nhóm tự thực hiện)
 
-1. Thu thập tin (≥ 3.000; ba lớp) từ bản tin cảnh báo công khai, báo chí, tình nguyện viên
-   **có phiếu đồng ý** (`../2_bao_cao_nop/docs/phieu_dong_y.md`) vào `data/raw/raw.csv` (cột `id,text,date,source`).
-   Không mở các đường dẫn trong tin nhắn. Thư mục `data/raw/` bị loại khỏi Git.
-2. Ẩn danh **trước khi lưu**: `python partD/anonymize.py data/raw/raw.csv data/raw_anon.csv`,
-   rà soát thủ công các dòng `needs_review=True`, rồi xóa bản thô.
-3. Gán nhãn kép ≥ 20%: `python partD/labeling.py sample data/raw_anon.csv` → hai người điền
-   `data/labeling/double_A.csv`, `double_B.csv` độc lập theo `../2_bao_cao_nop/docs/huong_dan_gan_nhan.md`;
-   `python partD/labeling.py kappa data/labeling/double_A.csv data/labeling/double_B.csv`;
-   người thứ ba phân xử `disagreements.csv`; một người gán `single.csv`;
-   `python partD/labeling.py merge data/raw_anon.csv data/labeling/single.csv data/labeling/disagreements.csv`.
+Chi tiết và phân công: `../2_bao_cao_nop/docs/ke_hoach_thu_thap.md`.
+
+1. **Dữ liệu nền (đã làm):** bộ SMS tiếng Việt công khai
+   [trannguyenthaituan/vietnamese_sms_dataset](https://huggingface.co/datasets/trannguyenthaituan/vietnamese_sms_dataset)
+   (CC BY 4.0) tải vào `data/raw/hf_vietnamese_sms/`; `python partD/import_hf.py` bỏ tin trùng, che thông tin
+   cá nhân, thêm nhãn gợi ý `goi_y` → `data/raw_anon.csv` (2.629 tin).
+   Máy khác muốn có bản gốc (kèm trang giới thiệu `README.md` có mục Đạo đức nghiên cứu, Trích dẫn) thì chạy
+   `python partD/import_hf.py --download-only` — script tự tải từ link Hugging Face trên về `data/raw/hf_vietnamese_sms/`.
+2. **Tin nhóm tự thu thập** (≥ 371 tin, nên ~600, ngày sau 03/8/2026) vào `data/raw/nhom_thu_thap_<Ten>.csv`
+   (cột `id,text,date,source,url`), tình nguyện viên **có phiếu đồng ý** (`../2_bao_cao_nop/docs/phieu_dong_y.md`);
+   không mở đường dẫn trong tin. Ghép và che: `python partD/import_hf.py --append data/raw/nhom_thu_thap_<Ten>.csv`,
+   soát tay các dòng `needs_review=True`. Thư mục `data/raw/` bị loại khỏi Git.
+3. **Gán nhãn** theo `../2_bao_cao_nop/docs/huong_dan_gan_nhan.md`. Đợt 1 (bộ nền) đã chia sẵn trong
+   `data/labeling/`: `double_A.xlsx`, `double_B.xlsx` (20%, gán độc lập), `single_<Ten>.xlsx` (cột `nguoi_gan`).
+   Đợt 2 (tin tự thu): `python partD/labeling.py sample data/raw_anon.csv --outdir data/labeling_nhom --skip data/labeling`.
+   Sau đó:
+   `python partD/labeling.py kappa data/labeling/double_A.xlsx data/labeling/double_B.xlsx data/labeling_nhom/double_A.xlsx data/labeling_nhom/double_B.xlsx`
+   → người thứ ba điền cột `final` trong mỗi `disagreements.xlsx` →
+   `python partD/labeling.py merge data/raw_anon.csv data/labeling data/labeling_nhom` → `data/messages.csv`.
 4. `.\run_all.ps1` → chạy mô hình (`results/partD_real.json`, `results/partD_errors_real.csv`,
    hình `D_eval_real.pdf`) và tự sinh bảng LaTeX vào `../2_bao_cao_nop/report/generated/`.
    Điền nhận xét vào báo cáo, `docs/datasheet.md`, `docs/model_card.md`.

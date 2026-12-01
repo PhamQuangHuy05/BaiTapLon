@@ -2,13 +2,15 @@
 
 Quy trình:
   1) python partD/labeling.py sample  data/raw_anon.csv --frac 0.2
-       -> data/labeling/double_A.csv, double_B.csv (cùng >=20% tin, phân tầng theo
+       -> data/labeling/double_A.xlsx, double_B.xlsx (cùng >=20% tin, phân tầng theo
           nguồn), mỗi người gán ĐỘC LẬP vào cột ``label``.
-  2) python partD/labeling.py kappa   data/labeling/double_A.csv data/labeling/double_B.csv
-       -> in kappa, ma trận đồng thuận, khoảng tin cậy bootstrap; xuất danh sách bất đồng
-          data/labeling/disagreements.csv để người thứ ba PHÂN XỬ (cột ``final``).
-  3) python partD/labeling.py merge   data/raw_anon.csv data/labeling/single.csv
-                                       data/labeling/disagreements.csv -> data/messages.csv
+  2) python partD/labeling.py kappa   data/labeling/double_A.xlsx data/labeling/double_B.xlsx [A2 B2 ...]
+       -> in kappa (gộp mọi đợt), ma trận đồng thuận, khoảng tin cậy bootstrap; xuất danh sách bất đồng
+          <thư mục đợt>/disagreements.xlsx để người thứ ba PHÂN XỬ (cột ``final``).
+  3) python partD/labeling.py merge   data/raw_anon.csv data/labeling [data/labeling_nhom ...]
+       -> data/messages.csv (mỗi thư mục là một đợt: single, double_A, disagreements; .xlsx hoặc .csv)
+Đợt sau (tin nhóm tự thu thập ghép thêm vào raw_anon.csv): lấy mẫu CHỈ trên tin chưa có ở đợt trước
+  python partD/labeling.py sample data/raw_anon.csv --outdir data/labeling_nhom --skip data/labeling
 Nhãn hợp lệ: hop_le, quang_cao, lua_dao.
 """
 from __future__ import annotations
@@ -45,26 +47,127 @@ def kappa_ci(a, b, B=2000, seed=0):
     return np.percentile(ks, [2.5, 97.5])
 
 
+# ---------- đọc / ghi tệp gán nhãn: Excel (.xlsx, có danh sách chọn nhãn) hoặc CSV ----------
+def find_tab(d: Path, name: str) -> Path:
+    """Tệp <name>.xlsx trong thư mục d (ưu tiên) hoặc <name>.csv."""
+    for ext in (".xlsx", ".csv"):
+        if (d / f"{name}{ext}").exists():
+            return d / f"{name}{ext}"
+    raise FileNotFoundError(f"Không thấy {name}.xlsx / {name}.csv trong {d}")
+
+
+def read_singles(d: Path) -> pd.DataFrame:
+    """Gộp các tệp gán nhãn đơn của một đợt: single_<Ten>.xlsx (mỗi người một tệp để tránh xung đột Git)."""
+    files = sorted(d.glob("single*.xlsx")) or sorted(d.glob("single*.csv"))
+    if not files:
+        raise FileNotFoundError(f"Không thấy single_<Ten>.xlsx trong {d}")
+    return pd.concat([read_tab(f) for f in files], ignore_index=True)
+
+
+def read_tab(path) -> pd.DataFrame:
+    path = Path(path)
+    df = (pd.read_excel(path, dtype=str) if path.suffix == ".xlsx"
+          else pd.read_csv(path, dtype=str, keep_default_na=False))
+    for c in df.columns:  # bỏ khoảng trắng thừa; ô trống -> None
+        df[c] = df[c].map(lambda v: (v.strip() or None) if isinstance(v, str) else None).astype(object)
+    return df
+
+
+def write_tab(df: pd.DataFrame, path: Path, pick=("label",)) -> None:
+    """Ghi Excel: cột nhãn có danh sách chọn hop_le/quang_cao/lua_dao, cột text tự xuống dòng, có bộ lọc."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "gan_nhan"
+    cols = list(df.columns)
+    ws.append(cols)
+    for row in df.itertuples(index=False):
+        ws.append([None if (v is None or v == "" or (isinstance(v, float) and np.isnan(v))) else v for v in row])
+    n = len(df) + 1
+    width = {"text": 90, "ghi_chu": 30, "id": 14, "nguoi_gan": 11, "goi_y": 12}
+    for j, c in enumerate(cols, 1):
+        L = ws.cell(1, j).column_letter
+        ws.column_dimensions[L].width = width.get(c, 13)
+        ws.cell(1, j).font = Font(bold=True)
+        if c == "text":
+            for i in range(2, n + 1):
+                ws.cell(i, j).alignment = Alignment(wrap_text=True, vertical="top")
+        if c in pick:
+            dv = DataValidation(type="list", formula1='"' + ",".join(LABELS) + '"', allow_blank=True,
+                                showErrorMessage=True, errorTitle="Nhãn không hợp lệ",
+                                error="Chọn một trong: " + ", ".join(LABELS))
+            ws.add_data_validation(dv)
+            dv.add(f"{L}2:{L}{max(n, 2)}")
+            for i in range(1, n + 1):
+                ws.cell(i, j).fill = PatternFill("solid", fgColor="FFF2CC")
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
+    wb.save(path)
+
+
 def cmd_sample(a):
     df = pd.read_csv(a.inp)
-    strat = "source" if "source" in df.columns else None
-    if strat:
-        samp = df.groupby(strat, group_keys=False).apply(lambda g: g.sample(frac=a.frac, random_state=a.seed))
+    for d in a.skip:  # bỏ các tin đã nằm trong đợt gán nhãn trước (không ghi đè bài đã gán)
+        done = pd.concat([read_singles(Path(d))[["id"]], read_tab(find_tab(Path(d), "double_A"))[["id"]]])
+        df = df[~df.id.isin(done.id)]
+    if df.empty:
+        raise SystemExit("Không còn tin mới để gán nhãn.")
+    out = Path(a.outdir)
+    existing = [f for f in out.glob("*.xlsx") if f.name.startswith(("double_", "single"))]
+    if existing and not a.force:
+        raise SystemExit(f"{existing[0]} đã tồn tại (có thể đã gán nhãn). Dùng --outdir khác hoặc --force.")
+    # lấy mẫu phân tầng theo nguồn (và nhãn gốc nếu có) để phần gán kép đại diện cho toàn bộ dữ liệu
+    strata = [c for c in ("source", "original_label") if c in df.columns]
+    if strata:
+        samp = df.groupby(strata, group_keys=False, dropna=False).apply(
+            lambda g: g.sample(frac=a.frac, random_state=a.seed))
     else:
         samp = df.sample(frac=a.frac, random_state=a.seed)
-    out = Path(a.outdir); out.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     cols = ["id", "text"]
+    # Gán kép: KHÔNG kèm nhãn gợi ý, để hai người gán thật sự độc lập (kappa không bị thổi phồng)
     for who in ["A", "B"]:
-        s = samp[cols].sample(frac=1, random_state=a.seed + ord(who)).assign(label="")
-        s.to_csv(out / f"double_{who}.csv", index=False, encoding="utf-8-sig")
-    df[~df.id.isin(samp.id)][cols].assign(label="").to_csv(out / "single.csv", index=False, encoding="utf-8-sig")
-    print(f"{len(samp)} tin gán nhãn kép ({len(samp)/len(df):.1%}); {len(df)-len(samp)} tin gán nhãn đơn -> {out}")
+        s = samp[cols].sample(frac=1, random_state=a.seed + ord(who)).assign(label="", ghi_chu="")
+        write_tab(s, out / f"double_{who}.xlsx")
+    # Gán đơn: chia đều cho các thành viên; được kèm nhãn gợi ý (goi_y) để gán nhanh hơn
+    rest = df[~df.id.isin(samp.id)].sample(frac=1, random_state=a.seed)
+    keep = cols + (["goi_y"] if "goi_y" in df.columns else [])
+    single = rest[keep].assign(label="", ghi_chu="")
+    single.insert(0, "nguoi_gan", [a.members[i % len(a.members)] for i in range(len(single))])
+    for m in a.members:  # mỗi người một tệp: không ai sửa chung tệp -> không xung đột khi push Git
+        write_tab(single[single.nguoi_gan == m].sort_values("id"), out / f"single_{m}.xlsx")
+    print(f"{len(samp)} tin gán nhãn kép ({len(samp)/len(df):.1%}) -> double_A.xlsx, double_B.xlsx")
+    print(f"{len(single)} tin gán nhãn đơn -> single_<Ten>.xlsx, chia cho: "
+          + ", ".join(f"{m} {int((single.nguoi_gan == m).sum())}" for m in a.members))
 
 
 def cmd_kappa(a):
-    A = pd.read_csv(a.a).set_index("id")
-    B = pd.read_csv(a.b).set_index("id")
-    j = A[["text", "label"]].join(B[["label"]], lsuffix="_A", rsuffix="_B", how="inner").dropna()
+    files = a.files
+    assert len(files) % 2 == 0, "Truyền theo cặp: A1 B1 [A2 B2 ...]"
+    parts = []
+    for fa, fb in zip(files[::2], files[1::2]):
+        A = read_tab(fa).set_index("id")
+        B = read_tab(fb).set_index("id")
+        jp = (A[["text", "label"]].rename(columns={"label": "label_A"})
+              .join(B[["label"]].rename(columns={"label": "label_B"}), how="inner")
+              .dropna(subset=["label_A", "label_B"]))
+        dis_p = jp[jp.label_A != jp.label_B].assign(final="")
+        d = Path(fa).parent
+        try:  # giữ lại các nhãn 'final' đã phân xử từ lần chạy trước
+            old = read_tab(find_tab(d, "disagreements")).set_index("id")["final"].dropna()
+            dis_p.loc[dis_p.index.intersection(old.index), "final"] = old
+        except FileNotFoundError:
+            pass
+        fdis = d / "disagreements.xlsx"
+        write_tab(dis_p.reset_index(), fdis, pick=("final",))
+        print(f"{fa}: {len(jp)} tin cả hai đã gán; {len(dis_p)} tin bất đồng "
+              f"({(dis_p.final != '').sum()} đã phân xử) -> {fdis} (người thứ ba điền cột 'final')")
+        parts.append(jp)
+    j = pd.concat(parts)
+    if j.empty:
+        raise SystemExit("Chưa có tin nào được cả hai người gán nhãn.")
     bad = set(j.label_A) | set(j.label_B)
     assert bad <= set(LABELS), f"Nhãn không hợp lệ: {bad - set(LABELS)}"
     k, po, pe, M = cohen_kappa(j.label_A, j.label_B)
@@ -73,28 +176,36 @@ def cmd_kappa(a):
     print(f"Cohen's kappa = {k:.3f}  (KTC 95% bootstrap: [{lo:.3f}, {hi:.3f}])")
     print(pd.DataFrame(M.astype(int), index=[f"A:{l}" for l in LABELS], columns=[f"B:{l}" for l in LABELS]))
     import json
-    res_dir = Path(__file__).resolve().parents[1] / "results"
+    res_dir = Path(a.results) if a.results else Path(__file__).resolve().parents[1] / "results"
     res_dir.mkdir(exist_ok=True)
     with open(res_dir / "kappa.json", "w", encoding="utf-8") as f:
         json.dump(dict(n=int(len(j)), p_o=po, p_e=pe, kappa=k, ci=[float(lo), float(hi)],
                        n_disagree=int((j.label_A != j.label_B).sum()), labels=LABELS,
                        matrix=M.astype(int).tolist()), f, ensure_ascii=False, indent=2)
-    dis = j[j.label_A != j.label_B].assign(final="")
-    out = Path(a.a).parent / "disagreements.csv"
-    dis.reset_index().to_csv(out, index=False, encoding="utf-8-sig")
-    print(f"{len(dis)} tin bất đồng -> {out} (người thứ ba điền cột 'final')")
 
 
 def cmd_merge(a):
     raw = pd.read_csv(a.raw).set_index("id")
-    single = pd.read_csv(a.single).set_index("id")[["label"]]
-    dA = pd.read_csv(Path(a.single).parent / "double_A.csv").set_index("id")[["label"]]
-    dis = pd.read_csv(a.dis).set_index("id")
-    lab = pd.concat([single, dA])
-    lab.loc[dis.index, "label"] = dis["final"]
+    labs, dbl = [], []
+    for d in map(Path, a.dirs):
+        single = read_singles(d).set_index("id")[["label"]]
+        dA = read_tab(find_tab(d, "double_A")).set_index("id")[["label"]]
+        lab = pd.concat([single, dA]).astype(object)
+        try:
+            dis = read_tab(find_tab(d, "disagreements")).set_index("id")
+            lab.loc[dis.index, "label"] = dis["final"].astype(object)  # chưa phân xử -> None -> báo lỗi bên dưới
+        except FileNotFoundError:
+            pass
+        labs.append(lab)
+        dbl.append(dA.index)
+    lab = pd.concat(labs)
+    lab = lab[~lab.index.duplicated(keep="last")]
     out = raw.drop(columns=[c for c in ["label"] if c in raw]).join(lab, how="inner")
-    out["double_labeled"] = out.index.isin(dA.index)
-    assert out.label.isin(LABELS).all(), "Còn tin chưa có nhãn hợp lệ"
+    out["double_labeled"] = out.index.isin(pd.Index([]).append(dbl))
+    bad = out[~out.label.isin(LABELS)]
+    assert bad.empty, f"Còn {len(bad)} tin chưa có nhãn hợp lệ, ví dụ: {bad.index[:5].tolist()}"
+    if len(out) < len(raw):
+        print(f"Lưu ý: {len(raw) - len(out)} tin trong {a.raw} chưa nằm trong đợt gán nhãn nào.")
     out.reset_index().to_csv(a.out, index=False, encoding="utf-8")
     print(out.label.value_counts(), f"\n-> {a.out}")
 
@@ -104,8 +215,13 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sample"); s.add_argument("inp"); s.add_argument("--frac", type=float, default=0.2)
     s.add_argument("--outdir", default="data/labeling"); s.add_argument("--seed", type=int, default=2026)
-    k = sub.add_parser("kappa"); k.add_argument("a"); k.add_argument("b")
-    m = sub.add_parser("merge"); m.add_argument("raw"); m.add_argument("single"); m.add_argument("dis")
+    s.add_argument("--members", nargs="+", default=["Trinh", "Huy", "Quang"],
+                   help="thành viên chia nhau phần gán nhãn đơn")
+    s.add_argument("--skip", nargs="*", default=[], help="thư mục đợt gán nhãn trước, bỏ các tin đã có")
+    s.add_argument("--force", action="store_true", help="cho phép ghi đè tệp gán nhãn đã có")
+    k = sub.add_parser("kappa"); k.add_argument("files", nargs="+", help="cặp tệp gán kép: A1 B1 [A2 B2 ...]")
+    k.add_argument("--results", help="thư mục ghi kappa.json (mặc định: results/)")
+    m = sub.add_parser("merge"); m.add_argument("raw"); m.add_argument("dirs", nargs="+")
     m.add_argument("--out", default="data/messages.csv")
     args = ap.parse_args()
     {"sample": cmd_sample, "kappa": cmd_kappa, "merge": cmd_merge}[args.cmd](args)

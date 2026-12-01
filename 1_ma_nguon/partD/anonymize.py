@@ -30,9 +30,17 @@ _ID12 = re.compile(r"(?<!\d)\d{12}(?!\d)")                       # CCCD
 _ACCOUNT = re.compile(r"(?ix)(?:stk|số\s*tk|so\s*tk|tài\s*khoản|tai\s*khoan|tk|account)\s*[:#]?\s*(\d[\d\s.\-]{5,20}\d)")
 _LONGNUM = re.compile(r"(?<!\d)\d{8,19}(?!\d)")                   # số dài còn lại -> tài khoản/thẻ
 _CODE = re.compile(r"(?ix)\b(?:otp|mã|ma|code|mgd|ftid|ref|mã\s*gd|ma\s*gd)\s*[:#]?\s*([A-Z0-9]{4,12})\b")
-_HONOR = r"(?i:anh|chị|chi|em|ông|ong|bà|ba|bạn|ban|cô|co|chú|chu|a|c|e)"
+# Danh xưng đứng trước họ tên. Bỏ các dạng không dấu dễ trùng từ thường (ban = "ủy ban",
+# ba = "ba", co = "có", chi = "chi tiết"...) để không che nhầm.
+_HONOR = r"(?i:anh|chị|em|ông|bà|bạn|cô|chú)"
 _NAME = re.compile(rf"(?<![\wÀ-ỹ])({_HONOR})\s+((?:[A-ZĐÀ-Ỹ][a-zà-ỹđ]+)(?:\s+[A-ZĐÀ-Ỹ][a-zà-ỹđ]+){{0,3}})")
-_CAPSEQ = re.compile(r"(?:[A-ZĐÀ-Ỹ][a-zà-ỹđ]+\s+){1,3}[A-ZĐÀ-Ỹ][a-zà-ỹđ]+")
+# Cờ nghi họ tên: chuỗi từ viết hoa BẮT ĐẦU bằng một họ phổ biến (có dấu hoặc không dấu),
+# tránh gắn cờ nhầm các cụm viết hoa thường gặp như "Quý Khách", "Trân Trọng", tên thương hiệu.
+_SURNAMES = ("Nguyễn|Nguyen|Trần|Tran|Lê|Le|Phạm|Pham|Hoàng|Hoang|Huỳnh|Huynh|Phan|Vũ|Vu|Võ|Vo|Đặng|Dang|"
+             "Bùi|Bui|Đỗ|Do|Hồ|Ho|Ngô|Ngo|Dương|Duong|Lý|Ly|Đinh|Dinh|Trịnh|Trinh|Đào|Dao|Mai|Lương|Luong|"
+             "Cao|Tạ|Ta|Lâm|Lam|Trương|Truong|Hà|Ha|Chu|Đoàn|Doan|Tô|To|Kiều|Kieu|Thái|Thai|Văn|Van|Vi")
+_CAPSEQ = re.compile(rf"\b(?:{_SURNAMES})(?:\s+[A-ZĐÀ-Ỹ][a-zà-ỹđ]+){{1,3}}\b")
+_CODE6 = re.compile(r"(?<![\d<])\d{6,7}(?!\d)")                 # mã OTP/mã giao dịch 6-7 chữ số còn sót
 
 
 def anonymize(text: str) -> tuple[str, bool]:
@@ -46,9 +54,10 @@ def anonymize(text: str) -> tuple[str, bool]:
     t = _ID12.sub(" <ID> ", t)
     t = _PHONE.sub(" <PHONE> ", t)
     t = _LONGNUM.sub(" <ACCOUNT> ", t)
+    t = _CODE6.sub(" <CODE> ", t)
     t = _NAME.sub(lambda m: f"{m.group(1)} <NAME>", t)
     t = re.sub(r"\s+", " ", t).strip()
-    # cờ rà soát: còn chuỗi từ viết hoa liên tiếp (có thể là họ tên) hoặc còn >=6 chữ số
+    # cờ rà soát: còn chuỗi bắt đầu bằng họ phổ biến + từ viết hoa (có thể là họ tên) hoặc còn >=6 chữ số
     stripped = re.sub(r"<[A-Z]+>", "", t)
     needs_review = bool(_CAPSEQ.search(stripped) or re.search(r"\d{6,}", stripped))
     return t, needs_review

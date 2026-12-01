@@ -126,7 +126,10 @@ def main():
 
     df = pd.read_csv(a.data)
     df = df[df.label.isin(LABELS)].copy()
-    df["date"] = pd.to_datetime(df["date"])
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    if df.date.isna().any():  # không biết thời điểm -> không xếp được vào chia tách theo thời gian
+        print(f"Bỏ {int(df.date.isna().sum())} tin thiếu ngày (không chia được theo thời gian).")
+        df = df.dropna(subset=["date"])
     df = df.sort_values(["date", "id"]).reset_index(drop=True)
     df["clean"] = df.text.map(normalize)
     y_all = df.label.map(LABELS.index).to_numpy()
@@ -138,6 +141,10 @@ def main():
     print(f"n={n}; dev={len(dev)} ({dev.date.min().date()}..{dev.date.max().date()}); "
           f"test={len(test)} ({test.date.min().date()}..{test.date.max().date()})")
     print("Phân bố nhãn dev:", np.bincount(y_dev, minlength=3), "test:", np.bincount(y_test, minlength=3))
+    missing = [LABELS[k] for k in range(3) if (y_test == k).sum() < 10]
+    if missing:
+        print(f"CẢNH BÁO: tập test (tin mới nhất) có < 10 tin của lớp {missing} -> recall/chi phí của lớp này "
+              "không đánh giá được. Cần bổ sung tin MỚI của lớp đó (nhóm tự thu thập) trước khi báo cáo kết quả.")
 
     # ---------------- 1. Kiểm định chéo gốc thời gian (5 phần gập) ----------------
     cv_rows = []
