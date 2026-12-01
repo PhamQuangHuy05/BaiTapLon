@@ -68,9 +68,9 @@ Chi tiết và phân công: `../2_bao_cao_nop/docs/ke_hoach_thu_thap.md`.
    cá nhân, thêm nhãn gợi ý `goi_y` → `data/raw_anon.csv` (2.629 tin).
    Máy khác muốn có bản gốc (kèm trang giới thiệu `README.md` có mục Đạo đức nghiên cứu, Trích dẫn) thì chạy
    `python partD/import_hf.py --download-only` — script tự tải từ link Hugging Face trên về `data/raw/hf_vietnamese_sms/`.
-2. **Tin nhóm tự thu thập** (≥ 371 tin, nên ~600, ngày sau 03/8/2026) vào `data/raw/nhom_thu_thap_<Ten>.csv`
+2. **Tin nhóm tự thu thập** (≥ 371 tin, nên ~600, ngày sau 03/8/2026) vào `data/raw/nhom_thu_thap_<Ten>.xlsx`
    (cột `id,text,date,source,url`), tình nguyện viên **có phiếu đồng ý** (`../2_bao_cao_nop/docs/phieu_dong_y.md`);
-   không mở đường dẫn trong tin. Ghép và che: `python partD/import_hf.py --append data/raw/nhom_thu_thap_<Ten>.csv`,
+   không mở đường dẫn trong tin. Ghép và che: `python partD/import_hf.py --append data/raw/nhom_thu_thap_<Ten>.xlsx`,
    soát tay các dòng `needs_review=True`. Thư mục `data/raw/` bị loại khỏi Git.
 3. **Gán nhãn** theo `../2_bao_cao_nop/docs/huong_dan_gan_nhan.md`. Đợt 1 (bộ nền) đã chia sẵn trong
    `data/labeling/`: `double_A.xlsx`, `double_B.xlsx` (20%, gán độc lập), `single_<Ten>.xlsx` (cột `nguoi_gan`).

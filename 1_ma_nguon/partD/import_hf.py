@@ -94,6 +94,68 @@ def apply_manual_review(df: pd.DataFrame) -> pd.DataFrame:
     return df.reset_index()
 
 
+def fill_ids(own: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Tự đánh số id cho các dòng để trống id: <ten>_0001, <ten>_0002... (ten lấy từ tên tệp
+    nhom_thu_thap_<Ten>.csv), nối tiếp số lớn nhất đã có. Ghi id ngược lại vào tệp để id CỐ ĐỊNH:
+    sau này chèn/xóa dòng cũng không làm lệch nhãn đã gán."""
+    if "id" not in own.columns:
+        own.insert(0, "id", "")
+    blank = own.id.str.strip() == ""
+    if not blank.any():
+        return own
+    prefix = re.sub(r"^nhom_thu_thap_?", "", path.stem).lower() or "nhom"
+    used = own.id.str.extract(rf"^{re.escape(prefix)}_(\d+)$")[0].dropna().astype(int)
+    start = int(used.max()) + 1 if len(used) else 1
+    own.loc[blank, "id"] = [f"{prefix}_{k:04d}" for k in range(start, start + int(blank.sum()))]
+    write_own(own, path)
+    print(f"{path.name}: đã tự đánh số {int(blank.sum())} id ({own.id[blank].iloc[0]} ...) và lưu lại vào tệp.")
+    return own
+
+
+OWN_COLS = ["id", "text", "date", "source", "url", "partial", "ghi_chu"]
+
+
+def read_own(path: Path) -> pd.DataFrame:
+    """Đọc tệp tin tự thu: .xlsx (khuyên dùng) hoặc .csv (dấu phân cách , hoặc ; tùy cài đặt Excel)."""
+    if path.suffix == ".xlsx":
+        own = pd.read_excel(path, dtype=str).fillna("")
+    else:
+        own = pd.read_csv(path, dtype=str, keep_default_na=False, sep=None, engine="python", encoding="utf-8-sig")
+    own.columns = [str(c).strip().strip(";") for c in own.columns]
+    own = own[[c for c in own.columns if c and not c.startswith("Unnamed")]]
+    missing = {"text", "date"} - set(own.columns)
+    assert not missing, f"{path.name}: thiếu cột {missing}. Các cột cần có: {OWN_COLS}"
+    for c in OWN_COLS:
+        if c not in own.columns:
+            own[c] = ""
+    own = own.apply(lambda s: s.astype(str).str.strip())
+    return own[OWN_COLS + [c for c in own.columns if c not in OWN_COLS]]
+
+
+def write_own(own: pd.DataFrame, path: Path) -> None:
+    if path.suffix == ".xlsx":
+        from openpyxl.styles import Alignment, Font
+        with pd.ExcelWriter(path, engine="openpyxl") as w:
+            own.to_excel(w, index=False, sheet_name="tin_thu_thap")
+            ws = w.sheets["tin_thu_thap"]
+            for col, wd in zip("ABCDEFG", [12, 80, 13, 18, 30, 8, 25]):
+                ws.column_dimensions[col].width = wd
+            for c in ws[1]:
+                c.font = Font(bold=True)
+            for row in ws.iter_rows(min_row=2, min_col=2, max_col=2):
+                row[0].alignment = Alignment(wrap_text=True, vertical="top")
+            ws.freeze_panes = "A2"
+    else:
+        own.to_csv(path, index=False, encoding="utf-8-sig")
+
+
+def parse_date(s: pd.Series) -> pd.Series:
+    """Ngày nhận: chấp nhận 2026-11-25, 25/11/2026, 25-11-2026 hoặc ô ngày của Excel (đọc là ngày/tháng/năm)."""
+    iso = pd.to_datetime(s.where(s.str.match(r"^\d{4}-\d{2}-\d{2}")), format="%Y-%m-%d", errors="coerce", exact=False)
+    vn = pd.to_datetime(s.where(~s.str.match(r"^\d{4}-")), dayfirst=True, format="mixed", errors="coerce")
+    return iso.fillna(vn).dt.date.astype("string")
+
+
 def suggest(text: str, orig: int) -> str:
     """Nhãn gợi ý (KHÔNG phải nhãn cuối): dựa trên nhãn gốc 2 lớp + dấu hiệu quảng cáo / lừa đảo."""
     ad, scam = bool(AD.search(text)), bool(SCAM.search(text))
@@ -109,7 +171,7 @@ def main():
     ap.add_argument("--src", default=str(SRC))
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--append", nargs="+", default=[],
-                    help="một hoặc nhiều CSV tin nhóm tự thu thập (id,text,date,source,url) để nối thêm")
+                    help="một hoặc nhiều tệp tin nhóm tự thu (.xlsx hoặc .csv; cột id,text,date,source,url,partial,ghi_chu)")
     ap.add_argument("--download-only", action="store_true", help="chỉ tải dữ liệu gốc về, không xử lý")
     a = ap.parse_args()
 
@@ -138,16 +200,22 @@ def main():
         df["id"] = df.id + df.groupby("id").cumcount().map(lambda k: "" if k == 0 else f"_{k}")
 
     for path in a.append:
-        own = pd.read_csv(path, dtype=str, keep_default_na=False)
-        own = own[own.text.str.strip() != ""]
-        if "partial" in own.columns and (own.partial == "1").any():
-            print(f"CẢNH BÁO {path}: {int((own.partial == '1').sum())} tin bị cắt dở (partial=1), "
+        path = Path(path)
+        own = read_own(path)
+        own = own[own.text != ""].reset_index(drop=True)
+        own = fill_ids(own, path)
+        if (own.partial == "1").any():
+            print(f"CẢNH BÁO {path.name}: {int((own.partial == '1').sum())} tin bị cắt dở (partial=1), "
                   "hãy chép đủ hoặc xóa trước khi gán nhãn.")
+        dates = parse_date(own.date)
+        if dates.isna().any():
+            print(f"CẢNH BÁO {path.name}: {int(dates.isna().sum())} tin thiếu/sai ngày "
+                  f"({own.id[dates.isna()].tolist()[:5]}) -> sẽ bị bỏ khi huấn luyện.")
         r2 = own.text.map(anonymize)
         own = own.assign(text=r2.map(lambda r: r[0]), needs_review=r2.map(lambda r: r[1]),
-                         date=pd.to_datetime(own.date, errors="coerce").dt.date.astype("string"),
+                         date=dates, source=own.source.replace("", "tinh_nguyen_vien"),
                          original_label=pd.NA, goi_y="")
-        print(f"Nối thêm {len(own)} tin từ {path}")
+        print(f"Nối thêm {len(own)} tin từ {path.name} (ngày {own.date.min()} -> {own.date.max()})")
         df = pd.concat([df, own[df.columns.intersection(own.columns)]], ignore_index=True)
     assert not df.id.duplicated().any(), f"Trùng id: {df.id[df.id.duplicated()].tolist()[:5]}"
 

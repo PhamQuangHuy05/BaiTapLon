@@ -28,8 +28,14 @@ _PHONE = re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.\-]?\d){8,10}(?!\d)")
 _HOTLINE = re.compile(r"(?<!\d)(?:1800|1900)[\s.\-]?\d{3,4}[\s.\-]?\d{0,4}(?!\d)")
 _ID12 = re.compile(r"(?<!\d)\d{12}(?!\d)")                       # CCCD
 _ACCOUNT = re.compile(r"(?ix)(?:stk|số\s*tk|so\s*tk|tài\s*khoản|tai\s*khoan|tk|account)\s*[:#]?\s*(\d[\d\s.\-]{5,20}\d)")
+# tên đăng nhập sau "account/username/user" có chữ số hoặc dấu gạch dưới (vd. t008_ftth_thanglq24 chứa tên người)
+_USER = re.compile(r"(?i)\b(?:account|acc|username|user|tên đăng nhập|ten dang nhap)\s*[:=]?\s*"
+                   r"((?=[\w.]*[\d_])[a-z][\w.]{5,})")
+# tên tài khoản Internet cáp quang của nhà mạng (vd. t008_ftth_thanglq24, l072_gftth_tranlhn0), dù đứng ở đâu
+_FTTH = re.compile(r"(?i)\b[a-z]{1,3}\d{2,4}_g?ftth_[a-z0-9_]+\b")
 _LONGNUM = re.compile(r"(?<!\d)\d{8,19}(?!\d)")                   # số dài còn lại -> tài khoản/thẻ
-_CODE = re.compile(r"(?ix)\b(?:otp|mã|ma|code|mgd|ftid|ref|mã\s*gd|ma\s*gd)\s*[:#]?\s*([A-Z0-9]{4,12})\b")
+# mã phải có ít nhất 1 chữ số (tránh che nhầm từ thường: "marketing" = "ma" + "rketing")
+_CODE = re.compile(r"(?ix)\b(?:otp|mã|ma|code|mgd|ftid|ref|mã\s*gd|ma\s*gd)\s*[:#]?\s*((?=[A-Z]*\d)[A-Z0-9]{4,12})\b")
 # Danh xưng đứng trước họ tên. Bỏ các dạng không dấu dễ trùng từ thường (ban = "ủy ban",
 # ba = "ba", co = "có", chi = "chi tiết"...) để không che nhầm.
 _HONOR = r"(?i:anh|chị|em|ông|bà|bạn|cô|chú)"
@@ -40,6 +46,15 @@ _SURNAMES = ("Nguyễn|Nguyen|Trần|Tran|Lê|Le|Phạm|Pham|Hoàng|Hoang|Huỳn
              "Bùi|Bui|Đỗ|Do|Hồ|Ho|Ngô|Ngo|Dương|Duong|Lý|Ly|Đinh|Dinh|Trịnh|Trinh|Đào|Dao|Mai|Lương|Luong|"
              "Cao|Tạ|Ta|Lâm|Lam|Trương|Truong|Hà|Ha|Chu|Đoàn|Doan|Tô|To|Kiều|Kieu|Thái|Thai|Văn|Van|Vi")
 _CAPSEQ = re.compile(rf"\b(?:{_SURNAMES})(?:\s+[A-ZĐÀ-Ỹ][a-zà-ỹđ]+){{1,3}}\b")
+# mã giao dịch/mã đơn ngẫu nhiên: chữ IN HOA và số xen kẽ (>= 2 lần đổi), dài 8-16 (vd. 6130MSCBD28,
+# QM6E5PASGKA8). Không che tên gói cước/thương hiệu (5G135N, 2048MB, 7ELEVEN) vì đó là đặc trưng hữu ích.
+_MIXTOK = re.compile(r"(?<![\w<])(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,16}(?![\w>])")
+
+
+def _mix_sub(m: re.Match) -> str:
+    s = m.group(0)
+    runs = len(re.findall(r"\d+|[A-Z]+", s))
+    return " <CODE> " if runs >= 3 else s
 _CODE6 = re.compile(r"(?<![\d<])\d{6,7}(?!\d)")                 # mã OTP/mã giao dịch 6-7 chữ số còn sót
 
 
@@ -48,6 +63,8 @@ def anonymize(text: str) -> tuple[str, bool]:
     t = _EMAIL.sub(" <EMAIL> ", t)
     t = _URL.sub(" <URL> ", t)
     t = _ACCOUNT.sub(lambda m: m.group(0).replace(m.group(1), " <ACCOUNT> "), t)
+    t = _USER.sub(lambda m: m.group(0).replace(m.group(1), " <ACCOUNT> "), t)
+    t = _FTTH.sub(" <ACCOUNT> ", t)
     t = _CODE.sub(lambda m: m.group(0).replace(m.group(1), " <CODE> "), t)
     t = _MONEY.sub(" <MONEY> ", t)
     t = _HOTLINE.sub(" <PHONE> ", t)
@@ -55,6 +72,7 @@ def anonymize(text: str) -> tuple[str, bool]:
     t = _PHONE.sub(" <PHONE> ", t)
     t = _LONGNUM.sub(" <ACCOUNT> ", t)
     t = _CODE6.sub(" <CODE> ", t)
+    t = _MIXTOK.sub(_mix_sub, t)
     t = _NAME.sub(lambda m: f"{m.group(1)} <NAME>", t)
     t = re.sub(r"\s+", " ", t).strip()
     # cờ rà soát: còn chuỗi bắt đầu bằng họ phổ biến + từ viết hoa (có thể là họ tên) hoặc còn >=6 chữ số
