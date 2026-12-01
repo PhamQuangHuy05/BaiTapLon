@@ -56,6 +56,7 @@ Theo luật phương sai toàn phần, $\bar o(1-\bar o)=\frac1n\sum_kn_k\bar o_
 Cộng các nhóm và thế vào được đẳng thức. Khi gộp theo \emph{thùng} (giá trị dự báo trong thùng không
 bằng nhau) đẳng thức chỉ còn xấp xỉ, với phần dư là phương sai dự báo trong thùng.
 
+\IfFileExists{generated/C2.tex}{\input{generated/C2.tex}}{%
 \paragraph{Kết quả.} \TODO{Thay bảng minh họa bằng bảng 20 xác suất do giảng viên cung cấp:
 lưu vào \texttt{data/c2\_table.csv} (cột \texttt{p,y}) rồi chạy lại \texttt{partC/c2\_calibration\_table.py};
 cập nhật Bảng~\ref{tab:C2} và các số dưới đây.} Với bảng minh họa (20 dự báo
@@ -84,7 +85,7 @@ thận trọng khi so sánh mô hình trên tập nhỏ (ở Phần D chúng tô
 \begin{figure}[H]\centering
 \includegraphics[width=0.45\linewidth]{figures/C2_reliability.pdf}
 \caption{Biểu đồ độ tin cậy cho bảng C.2 (minh họa).}
-\end{figure}
+\end{figure}}
 
 \section{C.3 -- Dữ liệu khả tách: quỹ đạo $\|w_k\|$}\label{sec:C3}
 Sinh $x\sim\mathcal N(0,I_2)$, nhãn $y=\mathbf 1\{2x_1-x_2>0\}$, chỉ giữ các điểm có
@@ -170,7 +171,7 @@ $\mathrm{AUC}=\Prob(s^+>s^-)$ bất biến với $\pi$. Ngược lại
 \[
 \mathrm{precision}(t)=\frac{\pi\,\mathrm{TPR}(t)}{\pi\,\mathrm{TPR}(t)+(1-\pi)\,\mathrm{FPR}(t)}
 \]
-phụ thuộc trực tiếp $\pi$: khi $\pi\to0$, cùng một FPR nhỏ cũng tạo ra số báo động giả áp đảo số
+phụ thuộc trực tiếp $\pi$ (xem Davis và Goadrich~\cite{davis}): khi $\pi\to0$, cùng một FPR nhỏ cũng tạo ra số báo động giả áp đảo số
 phát hiện đúng. Hệ quả cho Phần D: tỷ lệ tin lừa đảo trong hộp thư thực tế thấp hơn nhiều so với tập
 dữ liệu thu thập có chủ đích, nên (i) báo cáo recall tại FPR cố định (đại lượng bất biến với $\pi$) và
 (ii) precision/chi phí kỳ vọng phải được tính lại theo $\pi'$ triển khai (Mệnh đề~\ref{prop:B6}).

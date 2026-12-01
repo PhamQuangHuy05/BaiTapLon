@@ -1,37 +1,68 @@
 \chapter{Khai báo sử dụng công cụ AI tạo sinh}\label{app:ai}
-Theo quy định liêm chính học thuật của học phần, nhóm khai báo phạm vi sử dụng công cụ AI tạo sinh:
-\begin{itemize}
-\item \textbf{Công cụ:} Claude (Anthropic), phiên bản trả phí, thông qua Claude Code. \TODO{xác nhận/bổ sung các công cụ khác nếu có}.
-\item \textbf{Phạm vi:} hỗ trợ soạn khung mã nguồn (\texttt{src/logreg}, \texttt{partA}, \texttt{partC},
-\texttt{partD}), kiểm thử tự động, bản nháp các chứng minh và văn bản báo cáo, mẫu phiếu đồng ý,
-hướng dẫn gán nhãn, thẻ dữ liệu và thẻ mô hình.
-\item \textbf{Phần do nhóm tự thực hiện:} thu thập, ẩn danh hóa, rà soát và gán nhãn dữ liệu Phần D;
-chạy thí nghiệm trên dữ liệu thật; phân tích kết quả và lỗi; \TODO{kiểm tra lại từng chứng minh và
-từng đoạn mã; ghi rõ các chỉnh sửa nhóm đã thực hiện}.
-\item \textbf{Cam kết:} mọi thành viên đã đọc hiểu và có thể giải thích mọi chứng minh, đoạn mã
-trong báo cáo khi được vấn đáp.
-\end{itemize}
+Theo quy định liêm chính học thuật của học phần, nhóm khai báo đầy đủ phạm vi sử dụng công cụ AI tạo sinh
+trong bài tập lớn này.
+
+\paragraph{Công cụ.} Claude (Anthropic), bản trả phí, sử dụng qua ứng dụng Claude Code trên máy tính của nhóm.
+Nhóm không sử dụng bản AI miễn phí nào.
+
+\paragraph{Phạm vi sử dụng.}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{3.6cm}p{5.4cm}p{5.4cm}}\toprule
+Hạng mục & AI hỗ trợ & Nhóm thực hiện / kiểm tra\\\midrule
+Phần A -- mã nguồn & Soạn bản đầu của thư viện \texttt{src/logreg} (IRLS, softmax, GLM, hiệu chuẩn) và
+kiểm thử tự động & Chạy lại toàn bộ kiểm thử, đối chiếu với thư viện chuẩn (Bảng~\ref{tab:A-compare}),
+đọc hiểu từng hàm\\
+Phần B -- chứng minh & Soạn bản nháp sáu chứng minh & Kiểm tra từng bước suy luận và giả thiết\\
+Phần C -- bài tập & Soạn script thí nghiệm, bản nháp lời giải tay & Tính lại tay C.1, chạy lại các script,
+đối chiếu số liệu trong báo cáo\\
+Phần D -- công cụ & Soạn mã ẩn danh hóa, chuẩn hóa tiếng Việt, gán nhãn, huấn luyện và đánh giá;
+mẫu phiếu đồng ý, hướng dẫn gán nhãn & Thu thập, ẩn danh hóa và rà soát dữ liệu; gán nhãn kép và phân xử;
+chạy thí nghiệm trên dữ liệu thật; phân tích kết quả và lỗi\\
+Báo cáo & Soạn khung và bản nháp văn bản LaTeX & Biên tập, kiểm tra số liệu, viết phần thảo luận\\
+Kho mã nguồn & Hỗ trợ tổ chức thư mục, tập lệnh tái lập & Quản lý kho GitHub\\\bottomrule
+\end{tabular}
+\caption{Phạm vi sử dụng AI tạo sinh và phần việc của nhóm.}
+\end{table}
+
+\paragraph{Phần không dùng AI.} Dữ liệu Phần D (tin nhắn) do nhóm tự thu thập từ nguồn công khai và từ
+tình nguyện viên có phiếu đồng ý; nhãn do các thành viên gán thủ công theo hướng dẫn. AI không được dùng để
+sinh tin nhắn hay gán nhãn cho bộ dữ liệu dùng trong báo cáo. Bộ dữ liệu demo tổng hợp
+(\texttt{make\_demo\_data.py}) chỉ dùng để kiểm tra chương trình và không xuất hiện trong kết quả.
+
+\paragraph{Cam kết.} Mọi thành viên đã đọc hiểu và có thể giải thích mọi chứng minh, đoạn mã và số liệu
+trong báo cáo khi được hội đồng vấn đáp; nhóm chịu trách nhiệm hoàn toàn về nội dung bài tập lớn.
 
 \chapter{Thẻ dữ liệu (Datasheet)}\label{app:datasheet}
-Theo khung của Gebru và cộng sự~\cite{gebru}; bản đầy đủ ở \texttt{docs/datasheet.md}.
+Theo khung của Gebru và cộng sự~\cite{gebru}; bản đầy đủ ở \texttt{2\_bao\_cao\_nop/docs/datasheet.md}.
 \begin{description}[style=nextline,nosep]
-\item[Động cơ] Huấn luyện/đánh giá bộ phân loại 3 lớp tin nhắn tiếng Việt; đo trôi khái niệm.
-\item[Thành phần] \TODO{số tin theo lớp và theo nguồn}; trường \texttt{id, text, label, date, source, double\_labeled};
-PII đã thay bằng thẻ.
-\item[Thu thập] \TODO{nguồn cụ thể, khoảng thời gian}; tình nguyện viên có phiếu đồng ý; không truy cập đường dẫn.
-\item[Gán nhãn] Hướng dẫn v\TODO{}; gán nhãn kép \TODO{\%}; $\kappa=$\TODO{}.
-\item[Lệch mẫu] Tin lừa đảo là các kịch bản đã bị phát hiện công khai; tin hợp lệ lệch về nhóm tuổi sinh viên.
-\item[Sử dụng] Chỉ cho mục đích học tập; không công bố công khai; xóa sau \TODO{ngày}.
+\item[Động cơ] Huấn luyện và đánh giá bộ phân loại ba lớp (hợp lệ, quảng cáo rác, lừa đảo) cho tin nhắn
+tiếng Việt; đo khả năng chống trôi khái niệm theo thời gian.
+\item[Thành phần] \Dval{Ntotal} tin (hợp lệ \Dval{Nhople}, quảng cáo \Dval{Nquangcao}, lừa đảo \Dval{Nluadao});
+theo nguồn: \Dval{Sources}. Các trường \texttt{id, text, label, date, source, double\_labeled}; thông tin cá
+nhân đã thay bằng thẻ \texttt{<PHONE>}, \texttt{<ACCOUNT>}, \texttt{<ID>}, \texttt{<CODE>}, \texttt{<MONEY>},
+\texttt{<URL>}, \texttt{<EMAIL>}, \texttt{<NAME>}.
+\item[Thu thập] Bản tin cảnh báo công khai của cơ quan chức năng, báo chí trích dẫn nguyên văn và tình nguyện
+viên có phiếu đồng ý; khoảng thời gian \Dval{Period}. Không truy cập đường dẫn trong tin nhắn; tuân thủ
+điều khoản sử dụng và \texttt{robots.txt} của nguồn.
+\item[Gán nhãn] Hướng dẫn gán nhãn phiên bản 1.0; \Dval{Ndouble} tin (\Dval{Pdouble}) được hai người gán độc lập;
+Cohen's $\kappa=$ \Dval{Kappa} (KTC 95\%: \Dval{KappaCI}); bất đồng do người thứ ba phân xử.
+\item[Lệch mẫu] Tin lừa đảo là các kịch bản đã bị phát hiện công khai; tin hợp lệ và quảng cáo lệch về nhóm
+tuổi sinh viên.
+\item[Sử dụng] Chỉ cho mục đích học tập; không công bố công khai; dữ liệu thô chưa ẩn danh không được lưu;
+bộ dữ liệu đã ẩn danh được xóa sau khi kết thúc học phần.
 \end{description}
 
 \chapter{Thẻ mô hình (Model card)}\label{app:modelcard}
-Theo Mitchell và cộng sự~\cite{mitchell}; bản đầy đủ ở \texttt{docs/model\_card.md}.
+Theo Mitchell và cộng sự~\cite{mitchell}; bản đầy đủ ở \texttt{2\_bao\_cao\_nop/docs/model\_card.md}.
 \begin{description}[style=nextline,nosep]
-\item[Mô hình] Hồi quy logistic đa lớp $L_2$ tự cài đặt (Phần A), TF-IDF n-gram từ (1--2) + ký tự (2--5),
-temperature scaling, quyết định Bayes theo ma trận chi phí Bảng~\ref{tab:cost}. $\lambda=$\TODO{}, $T=$\TODO{}.
-\item[Mục đích] Hỗ trợ cảnh báo tin nhắn đáng ngờ, minh họa học thuật. Không dùng để tự động chặn/xóa tin
-hay làm bằng chứng pháp lý.
-\item[Chỉ số] Xem Bảng~\ref{tab:D-main} (tập kiểm tra là tin mới nhất).
-\item[Rủi ro] Báo động giả với tin OTP/giao dịch thật; suy giảm theo thời gian do kịch bản lừa đảo mới;
-xác suất phải điều chỉnh khi tỷ lệ lừa đảo lúc triển khai khác tập huấn luyện (Mệnh đề~\ref{prop:B6}).
+\item[Mô hình] Hồi quy logistic đa lớp chính quy hóa $L_2$ tự cài đặt (Phần A), đặc trưng TF-IDF n-gram từ (1--2)
+và n-gram ký tự (2--5), hiệu chuẩn bằng temperature scaling, quyết định Bayes theo ma trận chi phí
+Bảng~\ref{tab:cost}. Siêu tham số $\lambda=$ \Dval{Lambda}, nhiệt độ $T=$ \Dval{Temp}.
+\item[Mục đích] Hỗ trợ cảnh báo tin nhắn đáng ngờ, minh họa học thuật. Không dùng để tự động chặn hay xóa tin
+nhắn của người dùng, không làm bằng chứng pháp lý.
+\item[Dữ liệu] Huấn luyện và kiểm định trên tin cũ hơn; kiểm tra trên 20\% tin mới nhất (\Dval{TestPeriod}).
+\item[Chỉ số] F1 macro \Dval{Fone}; recall lớp lừa đảo tại tỷ lệ báo động giả 1\%: \Dval{Recall}; ECE sau hiệu chuẩn
+\Dval{ECE}; chi tiết ở Bảng~\ref{tab:D-main}.
+\item[Rủi ro] Báo động giả với tin OTP hoặc giao dịch thật; suy giảm theo thời gian do kịch bản lừa đảo mới;
+xác suất phải được điều chỉnh khi tỷ lệ lừa đảo lúc triển khai khác tập huấn luyện (Mệnh đề~\ref{prop:B6}).
 \end{description}

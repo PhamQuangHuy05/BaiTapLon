@@ -1,0 +1,40 @@
+\paragraph{Kết quả.} Dữ liệu: \TODO{bảng minh họa --- thay bằng bảng của giảng viên: lưu vào \texttt{1\_ma\_nguon/data/c2\_table.csv} (cột \texttt{p,y}) rồi chạy lại \texttt{partC/c2\_calibration\_table.py}} ($n=20$, 11 nhãn dương):
+
+\begin{table}[H]\centering\footnotesize
+\begin{tabular}{lcccccccccc}\toprule
+$p$ & 0{,}05 & 0{,}10 & 0{,}10 & 0{,}20 & 0{,}25 & 0{,}30 & 0{,}35 & 0{,}40 & 0{,}45 & 0{,}50\\
+$y$ & 0 & 0 & 1 & 0 & 0 & 1 & 0 & 0 & 1 & 1\\\midrule
+$p$ & 0{,}55 & 0{,}60 & 0{,}65 & 0{,}70 & 0{,}75 & 0{,}80 & 0{,}85 & 0{,}90 & 0{,}90 & 0{,}95\\
+$y$ & 0 & 1 & 1 & 0 & 1 & 1 & 1 & 1 & 0 & 1\\\bottomrule
+\end{tabular}
+\caption{Bảng xác suất dự báo $p$ và nhãn thực $y$ dùng cho C.2.}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{cccccc}\toprule
+Thùng & $|B_m|$ & $\mathrm{conf}(B_m)$ & $\mathrm{acc}(B_m)$ & $|\mathrm{acc}-\mathrm{conf}|$ & $\frac{|B_m|}{n}|\cdot|$\\\midrule
+$[0;0{,}2)$ & 3 & 0{,}083 & 0{,}333 & 0{,}250 & 0{,}0375\\
+$[0{,}2;0{,}4)$ & 4 & 0{,}275 & 0{,}250 & 0{,}025 & 0{,}0050\\
+$[0{,}4;0{,}6)$ & 5 & 0{,}500 & 0{,}600 & 0{,}100 & 0{,}0250\\
+$[0{,}6;0{,}8)$ & 3 & 0{,}700 & 0{,}667 & 0{,}033 & 0{,}0050\\
+$[0{,}8;1]$ & 5 & 0{,}880 & 0{,}800 & 0{,}080 & 0{,}0200\\
+\midrule
+\multicolumn{5}{r}{ECE} & \textbf{0{,}0925}\\\bottomrule
+\end{tabular}
+\caption{ECE với $M=5$ thùng đều.}\label{tab:C2}
+\end{table}
+Điểm Brier $=0{,}21363$. Phân rã Murphy theo từng giá trị dự báo phân biệt (đẳng thức đúng
+tuyệt đối): REL $=0{,}16363$, RES $=0{,}19750$,
+UNC $=\bar o(1-\bar o)=0{,}55\cdot0{,}45=0{,}24750$, và
+$0{,}16363-0{,}19750+0{,}24750=0{,}21363$
+(phần dư $0{,}00000$). Theo 5 thùng: REL $=0{,}01235$,
+RES $=0{,}04917$, UNC $=0{,}24750$, phần dư $0{,}00294$
+(do dự báo trong cùng thùng không bằng nhau). Nhận xét: với $n=20$, mỗi giá trị dự báo chỉ có rất ít mẫu
+nên REL ``theo giá trị'' bị nhiễu chi phối; gộp thùng làm giảm nhiễu nhưng đánh đổi bằng phần dư. ECE và REL
+đều là ước lượng chệch, phụ thuộc cách chia thùng --- cần thận trọng khi so sánh mô hình trên tập nhỏ (ở Phần D
+chúng tôi báo cáo ECE kèm khoảng tin cậy bootstrap).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.45\linewidth]{figures/C2_reliability.pdf}
+\caption{Biểu đồ độ tin cậy cho bảng C.2.}
+\end{figure}

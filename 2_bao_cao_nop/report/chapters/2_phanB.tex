@@ -158,7 +158,8 @@ $(0,p)$, dương trên $(p,1)$.
 Do đó cực tiểu hóa log-loss (hợp lý cực đại) hay Brier trên tổng thể khuyến khích dự báo đúng xác
 suất thật: đây là cơ sở để huấn luyện bằng log-loss, đánh giá bằng log-loss/Brier và hiệu chuẩn
 bằng cách cực tiểu hóa log-loss trên tập hiệu chuẩn (Platt, temperature scaling). Ngược lại, độ
-chính xác (mất mát 0--1) không phải quy tắc thích hợp chặt: mọi $q$ cùng phía $1/2$ với $p$ đều tối ưu.
+chính xác (mất mát 0--1) không phải quy tắc thích hợp chặt: mọi $q$ cùng phía $1/2$ với $p$ đều tối ưu. Xem thêm Gneiting và Raftery~\cite{gneiting}
+về lý thuyết tổng quát của quy tắc tính điểm thích hợp.
 \end{remark}
 
 \section{Quy tắc quyết định Bayes nhạy chi phí}
@@ -180,7 +181,7 @@ r(1,x)\le r(0,x)\iff c_{FP}(1-\eta)\le c_{FN}\eta\iff\eta(c_{FP}+c_{FN})\ge c_{F
 \eta(x)\ge\frac{c_{FP}}{c_{FP}+c_{FN}}.
 \]
 Vậy $h^\star$ tối ưu (tại điểm hòa, hai lựa chọn có cùng rủi ro). Trường hợp $c_{FP}=c_{FN}$ cho
-ngưỡng $1/2$ quen thuộc.
+ngưỡng $1/2$ quen thuộc (xem thêm Elkan~\cite{elkan} về học nhạy chi phí).
 \end{proof}
 
 \noindent Tổng quát đa lớp: với ma trận chi phí $C_{kj}$ (dự đoán $k$, thật $j$), cùng lập luận cho

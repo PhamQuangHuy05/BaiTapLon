@@ -77,7 +77,7 @@ chặn $s_i\ge 10^{-12}$ và giảm bước $t\leftarrow t/2$ cho tới khi $\el
 
 \subsection{Hồi quy softmax: hạ gradient với tìm bước Armijo}
 Mỗi vòng: $W\leftarrow W-tG$ với $G=\nabla\ell_\lambda(W)$, trong đó bước $t$ được tìm bằng quay lui
-từ bước thử $t_0$: giảm $t\leftarrow\beta t$ ($\beta=0{,}5$) cho đến khi thỏa điều kiện Armijo
+từ bước thử $t_0$: giảm $t\leftarrow\beta t$ ($\beta=0{,}5$) cho đến khi thỏa điều kiện Armijo~\cite{nocedal}
 \[
 \ell_\lambda(W-tG)\le\ell_\lambda(W)-c\,t\,\|G\|_F^2,\qquad c=10^{-4}.
 \]
@@ -104,7 +104,7 @@ với $z=(1000,999,-1000)$ cách tính ngây thơ cho \texttt{inf}, cách ổn �
 (đúng tới sai số máy).
 
 \section{Khung GLM với hàm liên kết chính tắc}\label{sec:A3}
-Họ mũ một tham số $p(y\mid\theta)=h(y)\exp\{(y\theta-b(\theta))/\phi\}$ có $\E Y=\mu=b'(\theta)$,
+Theo McCullagh và Nelder~\cite{mccullagh}, họ mũ một tham số $p(y\mid\theta)=h(y)\exp\{(y\theta-b(\theta))/\phi\}$ có $\E Y=\mu=b'(\theta)$,
 $\Var Y=\phi\,b''(\theta)=\phi V(\mu)$ (Mệnh đề~\ref{prop:B3}). GLM đặt $g(\mu_i)=\eta_i=x_i\tp\beta$;
 liên kết chính tắc là $g=(b')^{-1}$ tức $\eta=\theta$, khi đó $g'(\mu)=1/V(\mu)$.
 

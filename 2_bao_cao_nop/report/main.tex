@@ -38,6 +38,11 @@
 \DeclareMathOperator*{\argmin}{arg\,min}
 \DeclareMathOperator*{\argmax}{arg\,max}
 
+% Số liệu Phần D sinh tự động bởi 1_ma_nguon/partD/make_tex_tables.py (generated/D_values.tex).
+% \Dval{Ten} in giá trị \DvTen nếu đã có, nếu chưa thì hiện ô đỏ "CẦN ĐIỀN".
+\newcommand{\Dval}[1]{\ifcsname Dv#1\endcsname\csname Dv#1\endcsname\else\TODO{#1}\fi}
+\InputIfFileExists{generated/D_values.tex}{}{}
+
 \begin{document}
 \begin{titlepage}
 \centering
