@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--tag", default="real")
     ap.add_argument("--data", default=str(ROOT / "data" / "messages.csv"))
     ap.add_argument("--outdir", default=str(ROOT.parent / "2_bao_cao_nop" / "report" / "generated"))
+    ap.add_argument("--docs", default=str(ROOT.parent / "2_bao_cao_nop" / "docs"))
     a = ap.parse_args()
     out = Path(a.outdir); out.mkdir(parents=True, exist_ok=True)
     R = json.load(open(ROOT / "results" / f"partD_{a.tag}.json", encoding="utf-8"))
@@ -135,6 +136,44 @@ def main():
                                               "lll", "Đặc trưng có trọng số tương phản lớn nhất của LR-softmax (\\texttt{w:} n-gram từ, \\texttt{c:} n-gram ký tự).",
                                               "tab:D-feat"), encoding="utf-8")
     written.append("D_features.tex")
+    # --- Giá trị đơn lẻ cho phụ lục (datasheet, model card) và tài liệu markdown ---
+    P = {}  # giá trị dạng chữ thường (dùng cho markdown và LaTeX)
+    lr = T["LR-softmax (Phần A)"]
+    vn = lambda x, d=3: f"{x:.{d}f}".replace(".", ",")
+    P.update(Lambda=f"{lr['hp']:g}".replace(".", ","), Temp=vn(lr["T"], 2),
+             Fone=f"{vn(lr['macro_f1'])} [{vn(lr['macro_f1_ci'][0])}; {vn(lr['macro_f1_ci'][1])}]",
+             Recall=f"{vn(lr['scam_recall_at_fpr1'])} [{vn(lr['scam_recall_at_fpr1_ci'][0])}; {vn(lr['scam_recall_at_fpr1_ci'][1])}]",
+             ECE=f"{vn(lr['ece_raw'])} trước, {vn(lr['ece_cal'])} sau hiệu chuẩn",
+             TestPeriod=f"{R['test_period'][0]} – {R['test_period'][1]}",
+             ExpCost=f"{vn(lr['exp_cost_argmax'])} (argmax) / {vn(lr['exp_cost_bayes'])} (quyết định Bayes)")
+    if Path(a.data).exists():
+        P.update(Ntotal=str(n), Nhople=str(cnt.get("hop_le", 0)), Nquangcao=str(cnt.get("quang_cao", 0)),
+                 Nluadao=str(cnt.get("lua_dao", 0)))
+        if "source" in df:
+            P["Sources"] = ", ".join(f"{k}: {v}" for k, v in df.source.value_counts().items())
+        if "date" in df:
+            P["Period"] = f"{df.date.min()} – {df.date.max()}"
+        if kpath.exists():
+            P.update(Ndouble=str(K["n"]), Pdouble=f"{100 * K['n'] / n:.1f}%".replace(".", ","),
+                     Kappa=vn(K["kappa"]), KappaCI=f"[{vn(K['ci'][0])}; {vn(K['ci'][1])}]")
+    lines = [f"\\newcommand{{\\Dv{k}}}{{{tex_escape(v)}}}\n" for k, v in P.items()]
+    (out / "D_values.tex").write_text("% Sinh tự động bởi make_tex_tables.py — không sửa tay\n" + "".join(lines),
+                                      encoding="utf-8")
+    written.append("D_values.tex")
+
+    # Điền datasheet.md và model_card.md từ mẫu (ô chưa có số giữ nguyên "……")
+    tpl_dir, doc_dir = ROOT / "partD" / "templates", Path(a.docs)
+    for name in ["datasheet.md", "model_card.md"]:
+        tpl = tpl_dir / name
+        if tpl.exists():
+            s = tpl.read_text(encoding="utf-8")
+            for k, v in P.items():
+                s = s.replace("{{" + k + "}}", v)
+            import re as _re
+            s = _re.sub(r"\{\{[A-Za-z]+\}\}", "……", s)
+            doc_dir.mkdir(parents=True, exist_ok=True)
+            (doc_dir / name).write_text(s, encoding="utf-8")
+            written.append(name)
     print("Đã ghi:", ", ".join(written), "->", out)
 
 

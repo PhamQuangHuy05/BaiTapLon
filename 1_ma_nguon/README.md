@@ -52,6 +52,12 @@ Trên **macOS / Linux** chỉ cần một lệnh (tự tạo `.venv` và cài th
 Python 3.12; phiên bản thư viện cố định trong `requirements.txt`; mọi script cố định hạt giống
 ngẫu nhiên; kết quả ngẫu nhiên báo cáo dạng trung bình ± độ lệch chuẩn qua 5 hạt giống/5 phần gập.
 
+## Bài C.2 (bảng của giảng viên)
+
+Lưu bảng 20 xác suất của giảng viên vào `data/c2_table.csv` (hai cột `p,y`, xem mẫu `data/c2_table_MAU.csv`),
+rồi chạy `python partC/c2_calibration_table.py`: bảng, số liệu và hình C.2 trong báo cáo tự cập nhật
+(`../2_bao_cao_nop/report/generated/C2.tex`). Khi chưa có tệp, script dùng bảng minh họa và báo cáo hiện ô đỏ.
+
 ## Quy trình dữ liệu Phần D (nhóm tự thực hiện)
 
 1. Thu thập tin (≥ 3.000; ba lớp) từ bản tin cảnh báo công khai, báo chí, tình nguyện viên
