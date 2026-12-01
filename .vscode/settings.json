@@ -1,0 +1,30 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/1_ma_nguon/.venv/Scripts/python.exe",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/*.egg-info": true,
+    "**/.venv": true,
+    "2_bao_cao_nop/report/**/*.aux": true,
+    "2_bao_cao_nop/report/*.log": true,
+    "2_bao_cao_nop/report/*.out": true,
+    "2_bao_cao_nop/report/*.toc": true,
+    "2_bao_cao_nop/report/*.synctex.gz": true,
+    "2_bao_cao_nop/report/*.fls": true,
+    "2_bao_cao_nop/report/*.fdb_latexmk": true
+  },
+  "latex-workshop.latex.tools": [
+    {
+      "name": "pdflatex",
+      "command": "pdflatex",
+      "args": ["-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    { "name": "pdflatex x2", "tools": ["pdflatex", "pdflatex"] }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.rootFile.useSubFile": false,
+  "latex-workshop.view.pdf.viewer": "tab"
+}
