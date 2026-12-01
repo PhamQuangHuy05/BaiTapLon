@@ -40,7 +40,7 @@ def tex_escape(s: str) -> str:
 
 
 def table(body, cols, caption, label):
-    return ("\\begin{table}[H]\\centering\\small\n\\begin{tabular}{" + cols + "}\\toprule\n" + body +
+    return ("\\begin{table}[H]\\centering\\footnotesize\n\\begin{tabular}{" + cols + "}\\toprule\n" + body +
             "\\bottomrule\n\\end{tabular}\n\\caption{" + caption + "}\\label{" + label + "}\n\\end{table}\n")
 
 
@@ -96,7 +96,7 @@ def main():
             row("Nhiệt độ $T$", lambda t, m: f(t["T"], 2)) +
             row("Log-loss sau hiệu chuẩn", lambda t, m: f(t["nll_cal"])) +
             row("Chi phí kỳ vọng: argmax / Bayes", lambda t, m: f"{f(t['exp_cost_argmax'])} / {f(t['exp_cost_bayes'])}"))
-    (out / "D_main.tex").write_text(table(body, "lccc", "So sánh ba mô hình trên tập kiểm tra (tin mới nhất).",
+    (out / "D_main.tex").write_text(table(body, "p{4.6cm}ccc", "So sánh ba mô hình trên tập kiểm tra (tin mới nhất).",
                                           "tab:D-main"), encoding="utf-8")
     written.append("D_main.tex")
 
@@ -112,7 +112,7 @@ def main():
         lines.append("\\midrule\n")
     lines = lines[:-1]
     (out / "D_shift.tex").write_text(table("$\\pi'$ & Cách dùng xác suất & Log-loss & ECE & Chi phí kỳ vọng\\\\\\midrule\n" +
-                                           "".join(lines), "clccc",
+                                           "".join(lines), "cp{5.2cm}ccc",
                                            "Hiệu quả của điều chỉnh tỷ lệ lớp (trung bình $\\pm$ độ lệch chuẩn qua 5 lần lấy mẫu con).",
                                            "tab:D-shift"), encoding="utf-8")
     written.append("D_shift.tex")
@@ -122,7 +122,7 @@ def main():
         rows = "".join(f"${r['c_miss']:g}$ & {f(r['exp_cost_argmax'])} & {f(r['exp_cost_bayes'])} & {f(r['scam_recall'])} & "
                        f"{f(r['legit_flagged_as_scam'])} & {f(r['macro_f1'])}\\\\\n" for r in R["cost_sensitivity"])
         (out / "D_cost.tex").write_text(table(
-            "$C_{\\text{hop\\_le},\\text{lua\\_dao}}$ & Chi phí argmax & Chi phí Bayes & Recall lừa đảo & Tin hợp lệ bị báo lừa đảo & F1 macro\\\\\\midrule\n" + rows,
+            "$C_{\\text{hop\\_le},\\text{lua\\_dao}}$ & \\makecell{Chi phí\\\\argmax} & \\makecell{Chi phí\\\\Bayes} & \\makecell{Recall\\\\lừa đảo} & \\makecell{Tin hợp lệ bị\\\\báo lừa đảo} & F1 macro\\\\\\midrule\n" + rows,
             "cccccc", "Độ nhạy của quyết định Bayes theo chi phí bỏ lọt tin lừa đảo (LR-softmax; $C_{\\text{quang\\_cao},\\text{lua\\_dao}}$ bằng một nửa).",
             "tab:D-cost"), encoding="utf-8")
         written.append("D_cost.tex")

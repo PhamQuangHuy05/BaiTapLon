@@ -55,8 +55,8 @@ bin_rows = "".join(
     for r in bins.itertuples())
 ybar = y.mean()
 note = ("bảng 20 xác suất dự báo do giảng viên cung cấp" if is_teacher
-        else "\\TODO{bảng minh họa --- thay bằng bảng của giảng viên: lưu vào \\texttt{1\\_ma\\_nguon/data/c2\\_table.csv} "
-             "(cột \\texttt{p,y}) rồi chạy lại \\texttt{partC/c2\\_calibration\\_table.py}}")
+        else "\\TODO{bảng minh họa --- thay bằng bảng của giảng viên: lưu vào \\path{1_ma_nguon/data/c2_table.csv} "
+             "(cột \\texttt{p,y}) rồi chạy lại \\path{partC/c2_calibration_table.py}}")
 tex = f"""\\paragraph{{Kết quả.}} Dữ liệu: {note} ($n={len(p)}$, {int(y.sum())} nhãn dương):
 
 \\begin{{table}}[H]\\centering\\footnotesize
