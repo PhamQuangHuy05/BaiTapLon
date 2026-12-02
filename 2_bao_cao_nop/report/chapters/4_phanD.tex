@@ -65,13 +65,33 @@ Các tin bất đồng do người thứ ba phân xử; quy tắc mới được
 \begin{tabular}{lc}\toprule
 Đại lượng & Giá trị\\\midrule
 Tổng số tin (hợp lệ / quảng cáo / lừa đảo) & \TODO{n = \dots\ (\dots / \dots / \dots)}\\
-Số tin gán nhãn kép (tỷ lệ) & \TODO{\dots\ (\dots\%)}\\
-$p_o$, $p_e$ & \TODO{\dots, \dots}\\
-Cohen's $\kappa$ (KTC 95\%) & \TODO{\dots\ [\dots; \dots]}\\
-Số tin phải phân xử & \TODO{\dots}\\\bottomrule
+Số tin gán nhãn kép, đợt 1 (tỷ lệ) & 526 (20,0\% bộ nền)\\
+$p_o$, $p_e$ & 0,806; 0,410\\
+Cohen's $\kappa$ (KTC 95\%) & 0,671 [0,615; 0,726]\\
+Số tin phải phân xử & 102\\\bottomrule
 \end{tabular}
 \caption{Thống kê bộ dữ liệu và mức đồng thuận gán nhãn.}\label{tab:D-kappa}
 \end{table}}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+ & B: \texttt{hop\_le} & B: \texttt{quang\_cao} & B: \texttt{lua\_dao}\\\midrule
+A: \texttt{hop\_le} & 199 & 18 & 27\\
+A: \texttt{quang\_cao} & 35 & 193 & 7\\
+A: \texttt{lua\_dao} & 15 & 0 & 32\\\bottomrule
+\end{tabular}
+\caption{Ma trận đồng thuận đợt 1 giữa hai người gán độc lập (A, B), 526 tin.}\label{tab:D-agree}
+\end{table}
+
+\paragraph{Phân tích bất đồng.} $\kappa=0{,}671$ thuộc mức ``khá'' (0,61--0,80) theo thang Landis--Koch nhưng
+thấp hơn ngưỡng 0,7 nhóm tự đặt. 102 tin bất đồng tập trung ở ba loại chưa được hướng dẫn phiên bản 1.0 nói rõ:
+(i) tin khuyến mãi của nhà mạng có tiền tố \texttt{<TB>} (53 tin, lẫn giữa \texttt{hop\_le} và
+\texttt{quang\_cao}); (ii) tin giả mạo ngân hàng/ví điện tử có tên thương hiệu viết sai (\texttt{VlETINBANK},
+\texttt{M0M0}) báo ``đăng nhập thiết bị lạ'' kèm đường dẫn (27 tin \texttt{hop\_le}/\texttt{lua\_dao});
+(iii) quảng cáo cờ bạc và ``việc nhẹ lương cao''. Lớp \texttt{lua\_dao} có mức đồng thuận thấp nhất
+(32 tin cả hai cùng gán so với 47 và 66 tin mỗi người gán). Hướng dẫn được nâng lên phiên bản 1.1 với các quy tắc
+cho ba trường hợp trên; tin bất đồng do thành viên thứ ba phân xử theo phiên bản 1.1. \TODO{$\kappa$ đợt 2
+(tin tự thu thập, gán theo hướng dẫn 1.1) để kiểm chứng hướng dẫn mới.}
 
 \section{Tiền xử lý và đặc trưng}
 \path{partD/text_norm.py} thực hiện tuần tự:
