@@ -33,7 +33,10 @@
 | ECE (top-label, 15 thùng) | {{ECE}} |
 | Chi phí kỳ vọng | {{ExpCost}} |
 
-Bảng so sánh đầy đủ với Naive Bayes và SVM: báo cáo, Bảng D (`tab:D-main`).
+Bảng so sánh đầy đủ với Naive Bayes và SVM: báo cáo, Bảng D (`tab:D-main`). Trên 17 tin lừa đảo nhóm tự thu
+(08–11/2026, mới hơn mọi tin huấn luyện) mô hình phát hiện đúng 16 tin; tin bỏ lọt là quảng cáo cờ bạc.
+Lỗi thường gặp: cảnh báo nhầm tin giao dịch thật có đường dẫn; bỏ lọt kịch bản lừa đảo không có đường dẫn
+("chuyển nhầm tiền", đọc mã xác thực qua điện thoại).
 
 ## 5. Cân nhắc đạo đức và giới hạn
 - **Báo động giả** có thể khiến người dùng bỏ qua tin OTP hoặc thông báo giao dịch thật → được tính chi phí

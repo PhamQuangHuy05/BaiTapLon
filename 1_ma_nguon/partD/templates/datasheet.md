@@ -12,36 +12,45 @@
 
 ## 2. Thành phần
 - **Đơn vị dữ liệu:** một tin nhắn văn bản (SMS hoặc tin nhắn ứng dụng OTT) đã ẩn danh hóa.
-- **Số lượng:** {{Ntotal}} tin — hợp lệ {{Nhople}}, quảng cáo rác {{Nquangcao}}, lừa đảo {{Nluadao}}.
+- **Số lượng:** {{Ntotal}} bản ghi — hợp lệ {{Nhople}}, quảng cáo rác {{Nquangcao}}, lừa đảo {{Nluadao}};
+  trong đó 362 bản ghi trùng nguyên văn với một tin khác (cùng một tin gửi hàng loạt; cột `label_from_duplicate`),
+  tức 2.677 nội dung khác nhau.
 - **Theo nguồn:** {{Sources}}.
 - **Khoảng thời gian:** {{Period}}.
 - **Các trường:**
 
   | Trường | Ý nghĩa |
   |---|---|
-  | `id` | mã tin nhắn do nhóm đặt |
+  | `id` | mã tin: `hf_<mã gốc>` (bộ nền) hoặc `<tên>_<số>` (tin tự thu) |
   | `text` | nội dung tin nhắn, thông tin cá nhân đã thay bằng thẻ |
-  | `label` | `hop_le`, `quang_cao` hoặc `lua_dao` |
-  | `date` | ngày nhận tin hoặc ngày bài báo công bố |
-  | `source` | `canh_bao_co_quan`, `bao_chi` hoặc `tinh_nguyen_vien` |
-  | `double_labeled` | `True` nếu tin được hai người gán nhãn độc lập |
+  | `date` | ngày nhận tin hoặc ngày bài báo công bố (15 tin bộ nền không có ngày) |
+  | `source` | `hf_vietnamese_sms` (bộ nền), `tinh_nguyen_vien` hoặc `bao_chi` |
+  | `url` | trang nguồn (bộ nền) hoặc đường dẫn bài báo |
+  | `original_label` | nhãn gốc 2 lớp của bộ nền (0 hợp lệ, 1 rác/lừa đảo); trống với tin tự thu |
+  | `needs_review` | cờ của công cụ che tự động (đã soát hết, hiện bằng `False`) |
+  | `goi_y` | nhãn gợi ý bằng luật từ khóa, chỉ hiện trong tệp gán đơn; **không** phải nhãn cuối |
+  | `label` | nhãn cuối: `hop_le`, `quang_cao` hoặc `lua_dao` |
+  | `double_labeled` | `True` nếu nội dung được hai người gán nhãn độc lập |
+  | `label_from_duplicate` | `True` nếu là bản trùng nguyên văn, nhận nhãn của tin cùng nội dung |
 
 - **Thông tin nhạy cảm:** số điện thoại, số tài khoản/thẻ, căn cước, mã OTP/mã giao dịch, số tiền, đường dẫn,
   email, họ tên đã được thay bằng `<PHONE> <ACCOUNT> <ID> <CODE> <MONEY> <URL> <EMAIL> <NAME>`, sau đó
   rà soát thủ công các tin bị gắn cờ `needs_review`.
-- **Lệch mẫu đã biết:** ngày trong bộ nền là theo đợt thu thập (hai tuần cuối chỉ có tin hợp lệ), nên tập
-  kiểm tra theo thời gian chủ yếu gồm tin nhóm tự thu; tin lừa đảo lấy từ bản tin cảnh báo và báo chí là các
-  kịch bản *đã bị phát hiện công khai*; tin tình nguyện viên đóng góp lệch về nhóm tuổi sinh viên.
+- **Lệch mẫu đã biết:** 98% dữ liệu đến từ một bộ công khai thu trong 05--08/2026; ngày trong bộ nền là theo
+  đợt thu thập (hai tuần cuối chỉ có tin hợp lệ), nên tập kiểm tra được lấy theo từng lớp; 48 tin tự thu toàn
+  là tin lừa đảo, của một thành viên; tin lừa đảo trích báo chí là các kịch bản *đã bị phát hiện công khai*;
+  7 tin trích báo bị cắt dở (`partial=1` trong tệp thu thập).
 
 ## 3. Quy trình thu thập
 - **Nguồn:** (1) **bộ nền** — bộ SMS tiếng Việt công khai của Tran và cộng sự (2026, *IEEE Access*),
   <https://huggingface.co/datasets/trannguyenthaituan/vietnamese_sms_dataset>, giấy phép **CC BY 4.0**:
-  tin thật, người gửi đã đồng ý, đã che thông tin cá nhân; nhóm bỏ tin trùng nguyên văn, chạy lại công cụ che
-  của nhóm và **gán lại toàn bộ** từ 2 nhãn gốc sang 3 lớp; (2) tình nguyện viên tự chọn tin trong điện thoại
+  tin thật, người gửi đã đồng ý, đã che thông tin cá nhân; nhóm **giữ** các bản trùng nguyên văn (gán nhãn một
+  lần cho mỗi nội dung, luôn xếp cùng một phía khi chia dữ liệu), chạy lại công cụ che của nhóm và **gán lại
+  toàn bộ** từ 2 nhãn gốc sang 3 lớp; (2) tình nguyện viên tự chọn tin trong điện thoại
   của mình, có ký phiếu đồng ý (`phieu_dong_y.md`); (3) báo chí và bản tin cảnh báo công khai trích nguyên văn
   tin nhắn (kể cả chép lại từ ảnh chụp màn hình, có ghi đường dẫn bài).
 - **Giấy phép phần dữ liệu nền:** CC BY 4.0 — được phân phối lại phiên bản đã sửa, kèm ghi nguồn và nêu rõ
-  các thay đổi (bỏ trùng, che lại, gán lại 3 lớp).
+  các thay đổi (che lại thông tin, gán lại 3 lớp).
 - **Tuân thủ:** chỉ chép văn bản tin nhắn đã công bố công khai; tôn trọng điều khoản sử dụng, `robots.txt`
   và giới hạn tần suất truy cập của trang nguồn; **không truy cập** đường dẫn nằm trong tin nhắn.
 - **Ẩn danh trước khi lưu:** `1_ma_nguon/partD/anonymize.py`; dữ liệu thô chưa ẩn danh chỉ nằm trên máy người
