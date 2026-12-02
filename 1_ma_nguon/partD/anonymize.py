@@ -31,6 +31,8 @@ _ACCOUNT = re.compile(r"(?ix)(?:stk|số\s*tk|so\s*tk|tài\s*khoản|tai\s*khoan
 # tên đăng nhập sau "account/username/user" có chữ số hoặc dấu gạch dưới (vd. t008_ftth_thanglq24 chứa tên người)
 _USER = re.compile(r"(?i)\b(?:account|acc|username|user|tên đăng nhập|ten dang nhap)\s*[:=]?\s*"
                    r"((?=[\w.]*[\d_])[a-z][\w.]{5,})")
+# tên tài khoản mạng xã hội dạng @ten (Telegram, TikTok...); email đã được che trước đó
+_HANDLE = re.compile(r"(?<![\w.@</])@[A-Za-z][A-Za-z0-9_]{3,31}\b(?!\.\w)")  # không che @ten.mien (mã OTP tự điền)
 # tên tài khoản Internet cáp quang của nhà mạng (vd. t008_ftth_thanglq24, l072_gftth_tranlhn0), dù đứng ở đâu
 _FTTH = re.compile(r"(?i)\b[a-z]{1,3}\d{2,4}_g?ftth_[a-z0-9_]+\b")
 _LONGNUM = re.compile(r"(?<!\d)\d{8,19}(?!\d)")                   # số dài còn lại -> tài khoản/thẻ
@@ -61,6 +63,7 @@ _CODE6 = re.compile(r"(?<![\d<])\d{6,7}(?!\d)")                 # mã OTP/mã gi
 def anonymize(text: str) -> tuple[str, bool]:
     t = unicodedata.normalize("NFC", str(text))
     t = _EMAIL.sub(" <EMAIL> ", t)
+    t = _HANDLE.sub(" <ACCOUNT> ", t)  # trước _URL: tránh '@ten.mien' bị cắt thành '@ten. <URL>'
     t = _URL.sub(" <URL> ", t)
     t = _ACCOUNT.sub(lambda m: m.group(0).replace(m.group(1), " <ACCOUNT> "), t)
     t = _USER.sub(lambda m: m.group(0).replace(m.group(1), " <ACCOUNT> "), t)
