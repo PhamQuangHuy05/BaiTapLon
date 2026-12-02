@@ -74,11 +74,13 @@ def main():
         if kpath.exists():
             K = json.load(open(kpath, encoding="utf-8"))
             n_dbl_rec = int(df["double_labeled"].sum()) if "double_labeled" in df else K["n"]
-            pct_u = f"{100 * K['n'] / (n - n_dup):.1f}".replace(".", "{,}")
+            n_dbl_u = int((df["double_labeled"] & ~df["label_from_duplicate"]).sum()) \
+                if {"double_labeled", "label_from_duplicate"} <= set(df.columns) else K["n"]
+            pct_u = f"{100 * n_dbl_u / (n - n_dup):.1f}".replace(".", "{,}")
             pct_r = f"{100 * n_dbl_rec / n:.1f}".replace(".", "{,}")
-            rows += [f"Gán nhãn kép & ${K['n']}$ tin (${pct_u}\\%$ số tin khác nhau); ${n_dbl_rec}$ bản ghi (${pct_r}\\%$)\\\\\n",
-                     f"$p_o$, $p_e$ & {f(K['p_o'])}, {f(K['p_e'])}\\\\\n",
-                     f"Cohen's $\\kappa$ (KTC 95\\%) & {ci(K['kappa'], K['ci'])}\\\\\n",
+            rows += [f"Gán nhãn kép (mọi đợt) & ${n_dbl_u}$ tin (${pct_u}\\%$ số tin khác nhau); ${n_dbl_rec}$ bản ghi (${pct_r}\\%$)\\\\\n",
+                     f"Đợt 1: $p_o$, $p_e$ & ${K['n']}$ tin; {f(K['p_o'])}, {f(K['p_e'])}\\\\\n",
+                     f"Đợt 1: Cohen's $\\kappa$ (KTC 95\\%) & {ci(K['kappa'], K['ci'])}\\\\\n",
                      f"Số tin phải phân xử & ${K['n_disagree']}$\\\\\n"]
         (out / "D_kappa.tex").write_text(table("Đại lượng & Giá trị\\\\\\midrule\n" + "".join(rows), "p{5.4cm}p{7.6cm}",
                                                "Thống kê bộ dữ liệu và mức đồng thuận gán nhãn.", "tab:D-kappa"),
@@ -160,7 +162,11 @@ def main():
         if "date" in df:
             P["Period"] = f"{df.date.min()} – {df.date.max()}"
         if kpath.exists():
-            P.update(Ndouble=str(K["n"]), Pdouble=f"{100 * K['n'] / n:.1f}%".replace(".", ","),
+            # số tin khác nhau được gán kép qua mọi đợt (không đếm bản trùng điền nhãn tự động)
+            n_uniq = n - (int(df["label_from_duplicate"].sum()) if "label_from_duplicate" in df else 0)
+            n_dbl = int((df["double_labeled"] & ~df.get("label_from_duplicate", False)).sum()) \
+                if "double_labeled" in df else K["n"]
+            P.update(Ndouble=str(n_dbl), Pdouble=f"{100 * n_dbl / n_uniq:.1f}% số tin khác nhau".replace(".", ","),
                      Kappa=vn(K["kappa"]), KappaCI=f"[{vn(K['ci'][0])}; {vn(K['ci'][1])}]")
     lines = [f"\\newcommand{{\\Dv{k}}}{{{tex_escape(v)}}}\n" for k, v in P.items()]
     (out / "D_values.tex").write_text("% Sinh tự động bởi make_tex_tables.py — không sửa tay\n" + "".join(lines),
