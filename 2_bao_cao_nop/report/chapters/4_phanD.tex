@@ -40,7 +40,9 @@ nhận/ngày công bố), \texttt{source}.
 (stk, tài khoản, tk) và dãy 8--19 chữ số $\to$ \texttt{<ACCOUNT>}; căn cước 12 số $\to$ \texttt{<ID>};
 số điện thoại di động (0/+84 và 9--10 chữ số, có thể có dấu cách/chấm) và tổng đài 1800/1900
 $\to$ \texttt{<PHONE>}; mã OTP/mã giao dịch sau từ khóa (phải chứa chữ số, để không che nhầm từ thường như
-``marketing'') và chuỗi mã ngẫu nhiên chữ--số xen kẽ dài $\ge8$ ký tự $\to$ \texttt{<CODE>}; tên đăng nhập
+``marketing''), mật khẩu/mã PIN/OTP đứng sau ``mật khẩu \dots\ là'' (giá trị có chữ số hoặc ký tự đặc
+biệt, vd. ``mật khẩu đăng nhập \dots\ là: <CODE>'') và chuỗi mã ngẫu nhiên chữ--số xen kẽ dài $\ge8$ ký tự
+$\to$ \texttt{<CODE>}; tên đăng nhập
 (sau ``account/user'', dạng tài khoản cáp quang của nhà mạng, hoặc tên Telegram/TikTok dạng
 \texttt{@ten}) $\to$ \texttt{<ACCOUNT>}; số tiền (``5.000.000đ'',
 ``500k'', ``50tr'', ``2 triệu'') $\to$ \texttt{<MONEY>}; họ tên sau danh xưng (anh, chị, ông, bà, \dots)
@@ -221,8 +223,8 @@ cậy của $\hat p(\texttt{lua\_dao})$ cho ba mô hình. Phải: ma trận nh�
 \end{figure}
 
 \paragraph{Thảo luận.} (1) \emph{So sánh mô hình.} SVM đạt F1 macro kiểm tra cao nhất (0,852), LR-softmax tự
-cài đặt 0,840, Naive Bayes 0,819, nhưng khoảng tin cậy của cả ba chồng lấn nhau (0,79--0,88); ở thước đo 5 mô
-hình gập cũng vậy ($0{,}749\pm0{,}091$, $0{,}737\pm0{,}089$, $0{,}715\pm0{,}095$). Không mô hình nào vượt trội
+cài đặt 0,837, Naive Bayes 0,819, nhưng khoảng tin cậy của cả ba chồng lấn nhau (0,79--0,88); ở thước đo 5 mô
+hình gập cũng vậy ($0{,}749\pm0{,}091$, $0{,}737\pm0{,}089$, $0{,}717\pm0{,}095$). Không mô hình nào vượt trội
 có ý nghĩa thống kê: với cùng đặc trưng TF-IDF, ba bộ phân loại tuyến tính tương đương. Recall lừa đảo tại
 FPR 1\% dao động rất mạnh (KTC 0,17--0,70 với LR) vì ngưỡng FPR 1\% chỉ dựa trên khoảng 5 tin có điểm cao
 nhất trong 460 tin không lừa đảo; tại FPR 5\% ổn định hơn (0,72--0,77). (2) \emph{Kiểm định, kiểm tra và trôi
@@ -231,13 +233,13 @@ chỉ huấn luyện trên 1/6--2/6 dữ liệu; so sánh công bằng là F1 ki
 lừa đảo nhóm tự thu (08--11/2026, mới hơn mọi tin huấn luyện), LR phát hiện đúng 16 tin; tin bỏ lọt là quảng cáo
 cờ bạc (``BM88 khuyến mãi tiền gửi lần đầu'') bị xếp vào \texttt{quang\_cao} --- đúng loại tin gây bất đồng khi
 gán nhãn. Tin hợp lệ và quảng cáo trong tập kiểm tra cùng một ngày, nên trôi khái niệm chỉ đo được cho lớp lừa đảo.
-(3) \emph{Hiệu chuẩn.} Naive Bayes quá tự tin ($T=4{,}01$; ECE $0{,}130\to0{,}060$) do giả thiết độc lập bị
+(3) \emph{Hiệu chuẩn.} Naive Bayes quá tự tin ($T=4{,}01$; ECE $0{,}131\to0{,}059$) do giả thiết độc lập bị
 vi phạm giữa các n-gram chồng lấn; điểm của SVM là lề chứ không phải xác suất ($T=0{,}36$; ECE
-$0{,}189\to0{,}049$). LR vốn đã gần hiệu chuẩn (ECE thô 0,027; $T=0{,}80$) và temperature scaling học trên khối
-$B_5$ không cải thiện thêm (0,035) --- dấu hiệu khối hiệu chuẩn khác phân phối với tập kiểm tra.
-(4) \emph{Quyết định theo chi phí.} Quy tắc Bayes giảm chi phí kỳ vọng của LR 24\% ($1{,}360\to1{,}031$), đổi lại
-F1 macro giảm ($0{,}840\to0{,}805$): recall lừa đảo lên 0,855 nhưng 28,2\% tin hợp lệ bị cảnh báo nhầm. Chi
-phí bỏ lọt 10 $\to$ 50 làm recall tăng 0,80 $\to$ 0,92 và tỷ lệ cảnh báo nhầm tăng 0,19 $\to$ 0,43 --- chọn
+$0{,}189\to0{,}051$). LR vốn đã gần hiệu chuẩn (ECE thô 0,028; $T=0{,}80$) và temperature scaling học trên khối
+$B_5$ không cải thiện thêm (0,037) --- dấu hiệu khối hiệu chuẩn khác phân phối với tập kiểm tra.
+(4) \emph{Quyết định theo chi phí.} Quy tắc Bayes giảm chi phí kỳ vọng của LR 30\% ($1{,}393\to0{,}974$), đổi lại
+F1 macro giảm ($0{,}837\to0{,}813$): recall lừa đảo lên 0,862 nhưng 26,6\% tin hợp lệ bị cảnh báo nhầm. Chi
+phí bỏ lọt 10 $\to$ 50 làm recall tăng 0,80 $\to$ 0,92 và tỷ lệ cảnh báo nhầm tăng 0,18 $\to$ 0,43 --- chọn
 chi phí là quyết định nghiệp vụ, không phải kỹ thuật.
 
 \section{Điều chỉnh khi tỷ lệ tin lừa đảo lúc triển khai thay đổi}
@@ -261,11 +263,11 @@ $\pi'$ & Cách dùng xác suất & Log-loss & ECE & Chi phí kỳ vọng\\\midru
 \caption{Hiệu quả của điều chỉnh tỷ lệ lớp (trung bình $\pm$ độ lệch chuẩn qua 5 lần lấy mẫu con).}
 \end{table}}
 \noindent\textbf{Nhận xét.} Khi tỷ lệ lừa đảo lúc triển khai nhỏ ($\pi'=2\%$), xác suất không điều chỉnh
-đánh giá quá cao rủi ro: điều chỉnh theo Mệnh đề~\ref{prop:B6} giảm log-loss hơn một nửa ($0{,}124\to0{,}054$),
-ECE từ 0,065 xuống 0,011 và chi phí kỳ vọng từ 0,62 xuống 0,24. Lợi ích giảm dần khi $\pi'$ tiến về
+đánh giá quá cao rủi ro: điều chỉnh theo Mệnh đề~\ref{prop:B6} giảm log-loss hơn một nửa ($0{,}123\to0{,}054$),
+ECE từ 0,064 xuống 0,011 và chi phí kỳ vọng từ 0,58 xuống 0,24. Lợi ích giảm dần khi $\pi'$ tiến về
 $\pi=0{,}241$ (ở $\pi'=30\%$ chỉ còn cải thiện nhỏ), đúng như công thức: số hạng hiệu chỉnh
 $\log\frac{\pi'(1-\pi)}{\pi(1-\pi')}$ tiến về 0. Ước lượng EM không cần nhãn đạt gần như cùng hiệu quả với
-trường hợp biết $\pi'$; $\hat\pi'$ hơi thấp hơn giá trị thật (0,018 / 0,046 / 0,085 / 0,265 so với 0,02 /
+trường hợp biết $\pi'$; $\hat\pi'$ hơi thấp hơn giá trị thật (0,018 / 0,045 / 0,084 / 0,264 so với 0,02 /
 0,05 / 0,10 / 0,30). Lấy mẫu con giữ nguyên $p(x\mid y)$ nên giả thiết của B.6 thỏa mãn; sai lệch còn lại của
 EM đến từ việc xác suất gốc chưa hiệu chuẩn hoàn hảo.
 
@@ -280,8 +282,8 @@ vào ``ưu đãi'', ``soạn \dots\ gửi'' (cú pháp đăng ký gói), ``data'
 vào ``mã xác (thực)'', ``tân thủ'', ``ngày của'', ``data trong'' (thông báo dung lượng). Mô hình học được dấu hiệu bề mặt hợp lý nhưng phụ
 thuộc nhiều vào \texttt{<URL>}, nguồn gốc của phần lớn lỗi bên dưới.
 
-\paragraph{Phân tích lỗi.} Với quyết định Bayes, LR-softmax sai 105/605 tin (\path{results/partD_errors_real.csv}):
-50 tin hợp lệ bị cảnh báo lừa đảo, 14 quảng cáo bị cảnh báo lừa đảo, 21 tin lừa đảo bị bỏ lọt (12 vào hợp lệ,
+\paragraph{Phân tích lỗi.} Với quyết định Bayes, LR-softmax sai 101/605 tin (\path{results/partD_errors_real.csv}):
+47 tin hợp lệ bị cảnh báo lừa đảo, 14 quảng cáo bị cảnh báo lừa đảo, 20 tin lừa đảo bị bỏ lọt (11 vào hợp lệ,
 9 vào quảng cáo), 20 nhầm giữa hợp lệ và quảng cáo. Các lỗi điển hình chia thành năm nhóm:
 \begin{enumerate}[nosep]
 \item \emph{Tin giao dịch thật có đường dẫn} bị cảnh báo nhầm: ``Tiki xin gửi bạn link download app: <URL>''
@@ -289,20 +291,24 @@ thuộc nhiều vào \texttt{<URL>}, nguồn gốc của phần lớn lỗi bên
 kèm <URL> (0,80). Thẻ \texttt{<URL>} quá mạnh; cần đặc trưng về \emph{tên miền} thay vì che hết đường dẫn.
 \item \emph{Cảnh báo chính thống mang từ vựng lừa đảo}: tin của Phòng CSGT Công an TP.HCM khuyến cáo ``CSGT
 không gọi điện yêu cầu chuyển tiền'' ($0{,}85$) --- túi n-gram không hiểu phủ định và ngữ cảnh.
-\item \emph{Mã kích hoạt/mật khẩu thật}: ``GS25 \dots\ password của bạn là Code: <NUMBER>'' (0,80),
-``TPBank \dots\ yêu cầu kích hoạt eToken+'' (0,61).
+\item \emph{Mã kích hoạt/mật khẩu thật}: ``GS25 \dots\ password của bạn là Code: <NUMBER>'' (0,81),
+``TPBank \dots\ yêu cầu kích hoạt eToken+'' (0,60).
 \item \emph{Tin cá nhân, giao hàng viết tắt, không dấu}: ``chú ý điện thoại để shipper giao hàng'' (0,66),
 ``sáng giờ gọi e 2 lần để giao hàng r'' (0,56) --- loại tin ít trong dữ liệu huấn luyện.
 \item \emph{Lừa đảo bỏ lọt vì giống tin thật}: ``kế toán cty lỡ chuyển dư <MONEY>, phiền chuyển lại qua số
-<ACCOUNT>'' ($\hat p=0{,}20$; đúng kịch bản ``chuyển nhầm tiền'' Công an TP Hà Nội cảnh báo ngày
-28/11/2026, không có đường dẫn); ``VCB Digibank phát hiện kích hoạt trên thiết bị lạ'' (0,16, ba bản trùng
+<ACCOUNT>'' ($\hat p=0{,}18$; đúng kịch bản ``chuyển nhầm tiền'' Công an TP Hà Nội cảnh báo ngày
+28/11/2026, không có đường dẫn); ``VCB Digibank phát hiện kích hoạt trên thiết bị lạ'' (0,15, ba bản trùng
 cùng nằm trong tập kiểm tra); ``để hủy giao dịch, vui lòng đọc mã xác thực cho nhân viên đang gọi đến''
 (0,11) --- câu chứa cụm ``tuyệt đối không cung cấp'' giống tin OTP thật.
 \end{enumerate}
 Nhóm 1--4 cho thấy mô hình thiên về cảnh báo khi có đường dẫn (cũng là hệ quả mong muốn của ma trận chi
 phí); nhóm 5 là các kịch bản \emph{không dùng đường dẫn} (lừa qua cuộc gọi, chuyển nhầm tiền), nguy hiểm nhất
 và cần thêm dữ liệu cùng đặc trưng ngữ nghĩa. Một số lỗi có thể do nhãn (vd. tin hủy đơn hàng Pharmacity được
-gán \texttt{hop\_le}), đúng nhóm tin gây bất đồng ở mục~\ref{sec:D-label}.
+gán \texttt{hop\_le}; 7 bản ghi mẫu ``Bất động sản giá gốc CĐT, chiết khấu 15\% \dots'' gán
+\texttt{lua\_dao} trong khi bản cùng mẫu ở tập gán kép được phân xử là \texttt{quang\_cao}, mô hình dự đoán
+\texttt{quang\_cao} với $\hat p(\texttt{lua\_dao})\le0{,}01$), đúng nhóm tin gây bất đồng ở
+mục~\ref{sec:D-label}. Nhóm đưa các tin này vào \path{data/labeling/xem_lai_nhan.xlsx} để xem lại nhãn; nhãn chốt
+được \path{partD/labeling.py merge} áp cho mọi bản ghi cùng nội dung.
 
 \section{Hạn chế và hướng phát triển}
 \begin{itemize}[nosep]

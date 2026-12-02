@@ -28,10 +28,10 @@
 
 | Chỉ số | Giá trị |
 |---|---|
-| F1 macro | 0,840 [0,809; 0,869] |
-| Recall lớp lừa đảo tại tỷ lệ báo động giả 1% | 0,517 [0,167; 0,697] |
-| ECE (top-label, 15 thùng) | 0,027 trước, 0,035 sau hiệu chuẩn |
-| Chi phí kỳ vọng | 1,360 (argmax) / 1,031 (quyết định Bayes) |
+| F1 macro | 0,837 [0,806; 0,866] |
+| Recall lớp lừa đảo tại tỷ lệ báo động giả 1% | 0,510 [0,167; 0,699] |
+| ECE (top-label, 15 thùng) | 0,028 trước, 0,037 sau hiệu chuẩn |
+| Chi phí kỳ vọng | 1,393 (argmax) / 0,974 (quyết định Bayes) |
 
 Bảng so sánh đầy đủ với Naive Bayes và SVM: báo cáo, Bảng D (`tab:D-main`). Trên 17 tin lừa đảo nhóm tự thu
 (08–11/2026, mới hơn mọi tin huấn luyện) mô hình phát hiện đúng 16 tin; tin bỏ lọt là quảng cáo cờ bạc.
