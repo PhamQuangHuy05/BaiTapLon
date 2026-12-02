@@ -1,0 +1,33 @@
+{
+  "n": 10,
+  "p_o": 1.0,
+  "p_e": 1.0,
+  "kappa": NaN,
+  "ci": [
+    NaN,
+    NaN
+  ],
+  "n_disagree": 0,
+  "labels": [
+    "hop_le",
+    "quang_cao",
+    "lua_dao"
+  ],
+  "matrix": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      10
+    ]
+  ]
+}

@@ -35,7 +35,9 @@ def cohen_kappa(a, b, labels=LABELS):
     n = M.sum()
     po = np.trace(M) / n
     pe = float((M.sum(1) / n) @ (M.sum(0) / n))
-    return (po - pe) / (1 - pe), po, pe, M
+    # p_e = 1 khi cả hai người chỉ dùng một lớp duy nhất: kappa không xác định (0/0)
+    kappa = (po - pe) / (1 - pe) if pe < 1 else float("nan")
+    return kappa, po, pe, M
 
 
 def kappa_ci(a, b, B=2000, seed=0):
