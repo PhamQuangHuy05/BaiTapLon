@@ -48,7 +48,7 @@
   rà soát và không được đưa lên kho Git.
 
 ## 4. Gán nhãn
-- **Hướng dẫn:** `huong_dan_gan_nhan.md` (phiên bản 1.0) — định nghĩa, dấu hiệu, quy tắc ca khó, ví dụ.
+- **Hướng dẫn:** `huong_dan_gan_nhan.md` (phiên bản 1.1; bản 1.0 dùng cho đợt gán kép 1) — định nghĩa, dấu hiệu, quy tắc ca khó, ví dụ.
 - **Gán nhãn kép:** {{Ndouble}} tin ({{Pdouble}}) do hai người gán độc lập, lấy mẫu phân tầng theo nguồn.
 - **Mức đồng thuận:** Cohen's κ = {{Kappa}}, khoảng tin cậy 95% (bootstrap) {{KappaCI}}.
 - **Phân xử:** tin bất đồng do người thứ ba quyết định nhãn cuối.

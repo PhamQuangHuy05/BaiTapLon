@@ -16,6 +16,7 @@ Nhãn hợp lệ: hop_le, quang_cao, lua_dao.
 from __future__ import annotations
 
 import argparse
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -64,12 +65,27 @@ def read_singles(d: Path) -> pd.DataFrame:
     return pd.concat([read_tab(f) for f in files], ignore_index=True)
 
 
+# Người gán có thể ghi nhãn bằng chữ tiếng Việt thay cho mã: ánh xạ 1-1, không đổi ý nghĩa
+_ALIAS = {"hợp lệ": "hop_le", "hop le": "hop_le", "quảng cáo": "quang_cao", "quang cao": "quang_cao",
+          "lừa đảo": "lua_dao", "lua dao": "lua_dao"}
+
+
+def _norm_label(v):
+    if not isinstance(v, str):
+        return v
+    k = unicodedata.normalize("NFC", v).strip().lower().replace("_", " ")
+    return _ALIAS.get(k, v)
+
+
 def read_tab(path) -> pd.DataFrame:
     path = Path(path)
     df = (pd.read_excel(path, dtype=str) if path.suffix == ".xlsx"
           else pd.read_csv(path, dtype=str, keep_default_na=False))
     for c in df.columns:  # bỏ khoảng trắng thừa; ô trống -> None
         df[c] = df[c].map(lambda v: (v.strip() or None) if isinstance(v, str) else None).astype(object)
+    for c in ("label", "final"):
+        if c in df.columns:
+            df[c] = df[c].map(_norm_label).astype(object)
     return df
 
 
