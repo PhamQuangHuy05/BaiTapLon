@@ -18,17 +18,24 @@ Phần B -- chứng minh & Soạn bản nháp sáu chứng minh & Kiểm tra t�
 Phần C -- bài tập & Soạn script thí nghiệm, bản nháp lời giải tay & Tính lại tay C.1, chạy lại các script,
 đối chiếu số liệu trong báo cáo\\
 Phần D -- công cụ & Soạn mã ẩn danh hóa, chuẩn hóa tiếng Việt, gán nhãn, huấn luyện và đánh giá;
-mẫu phiếu đồng ý, hướng dẫn gán nhãn & Thu thập, ẩn danh hóa và rà soát dữ liệu; gán nhãn kép và phân xử;
-chạy thí nghiệm trên dữ liệu thật; phân tích kết quả và lỗi\\
-Báo cáo & Soạn khung và bản nháp văn bản LaTeX & Biên tập, kiểm tra số liệu, viết phần thảo luận\\
+mẫu phiếu đồng ý, hướng dẫn gán nhãn (bản 1.1 tổng hợp từ các tin bất đồng) & Đọc, chạy lại và kiểm tra
+mã; quyết định cách xử lý dữ liệu (giữ bản trùng, chia theo từng lớp)\\
+Phần D -- dữ liệu & Tìm và đánh giá các bộ dữ liệu công khai; đề xuất cách che cho 76 tin bị gắn cờ;
+chạy che thông tin, tính $\kappa$, gộp nhãn & Tự thu 48 tin; tự gán nhãn toàn bộ tin (gán kép độc lập,
+phân xử); duyệt các chỗ che tay\\
+Phần D -- kết quả & Chạy thí nghiệm, sinh bảng và hình; soạn bản nháp phần thảo luận, điều chỉnh tỷ lệ lớp
+và phân tích lỗi & Đối chiếu số liệu với \path{results/partD_real.json}, đọc lại và chỉnh sửa nhận xét\\
+Báo cáo & Soạn khung và bản nháp văn bản LaTeX & Biên tập, kiểm tra số liệu và nội dung\\
 Kho mã nguồn & Hỗ trợ tổ chức thư mục, tập lệnh tái lập & Quản lý kho GitHub\\\bottomrule
 \end{tabular}
 \caption{Phạm vi sử dụng AI tạo sinh và phần việc của nhóm.}\label{tab:ai}
 \end{table}
 
-\paragraph{Phần không dùng AI.} Dữ liệu Phần D (tin nhắn) do nhóm tự thu thập từ nguồn công khai và từ
-tình nguyện viên có phiếu đồng ý; nhãn do các thành viên gán thủ công theo hướng dẫn. AI không được dùng để
-sinh tin nhắn hay gán nhãn cho bộ dữ liệu dùng trong báo cáo. Bộ dữ liệu demo tổng hợp
+\paragraph{Phần không dùng AI.} Tin nhắn Phần D là tin thật: bộ dữ liệu công khai của Tran và cộng
+sự~\cite{tran_sms} và 48 tin do thành viên tự thu (có phiếu đồng ý). Nhãn do các thành viên gán thủ công theo
+hướng dẫn. AI không được dùng để sinh tin nhắn hay gán nhãn cho bộ dữ liệu dùng trong báo cáo. Tệp gán nhãn
+đơn có cột gợi ý sinh bằng luật từ khóa (\path{partD/import_hf.py}, không phải AI); tệp gán kép không có gợi ý
+để bảo đảm hai người gán độc lập. Bộ dữ liệu demo tổng hợp
 (\path{make_demo_data.py}) chỉ dùng để kiểm tra chương trình và không xuất hiện trong kết quả.
 
 \chapter{Thẻ dữ liệu (Datasheet)}\label{app:datasheet}
@@ -40,15 +47,17 @@ tiếng Việt; đo khả năng chống trôi khái niệm theo thời gian.
 theo nguồn: \Dval{Sources}. Các trường \texttt{id, text, label, date, source, double\_labeled}; thông tin cá
 nhân đã thay bằng thẻ \texttt{<PHONE>}, \texttt{<ACCOUNT>}, \texttt{<ID>}, \texttt{<CODE>}, \texttt{<MONEY>},
 \texttt{<URL>}, \texttt{<EMAIL>}, \texttt{<NAME>}.
-\item[Thu thập] Bản tin cảnh báo công khai của cơ quan chức năng, báo chí trích dẫn nguyên văn và tình nguyện
-viên có phiếu đồng ý; khoảng thời gian \Dval{Period}. Không truy cập đường dẫn trong tin nhắn; tuân thủ
+\item[Thu thập] Bộ SMS tiếng Việt công khai của Tran và cộng sự~\cite{tran_sms} (CC BY 4.0; giữ 362 bản trùng
+nguyên văn, luôn cùng một phía khi chia dữ liệu) và 48 tin tự thu (tình nguyện viên có phiếu đồng ý, báo chí
+trích nguyên văn); khoảng thời gian \Dval{Period}. Không truy cập đường dẫn trong tin nhắn; tuân thủ
 điều khoản sử dụng và \texttt{robots.txt} của nguồn.
 \item[Gán nhãn] Hướng dẫn gán nhãn phiên bản 1.1 (bổ sung 6 quy tắc sau đợt gán kép 1); \Dval{Ndouble} tin (\Dval{Pdouble}) được hai người gán độc lập;
-Cohen's $\kappa=$ \Dval{Kappa} (KTC 95\%: \Dval{KappaCI}); bất đồng do người thứ ba phân xử.
-\item[Lệch mẫu] Tin lừa đảo là các kịch bản đã bị phát hiện công khai; tin hợp lệ và quảng cáo lệch về nhóm
-tuổi sinh viên.
-\item[Sử dụng] Chỉ cho mục đích học tập; không công bố công khai; dữ liệu thô chưa ẩn danh không được lưu;
-bộ dữ liệu đã ẩn danh được xóa sau khi kết thúc học phần.
+Cohen's $\kappa$ đợt 1 $=$ \Dval{Kappa} (KTC 95\%: \Dval{KappaCI}), gộp hai đợt 0,683; bất đồng do người thứ
+ba phân xử.
+\item[Lệch mẫu] Phần lớn dữ liệu thu trong 05--08/2026 từ một bộ công khai; tin tự thu chỉ có lớp lừa đảo;
+tin lừa đảo trích báo chí là các kịch bản đã bị phát hiện công khai.
+\item[Sử dụng] Chỉ cho mục đích học tập. Bản đã ẩn danh được công bố trong kho GitHub của nhóm để kiểm tra và
+tái lập; dữ liệu thô chưa ẩn danh chỉ nằm trên máy người thu thập, không đưa lên kho.
 \end{description}
 
 \chapter{Thẻ mô hình (Model card)}\label{app:modelcard}

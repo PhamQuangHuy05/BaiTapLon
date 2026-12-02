@@ -49,8 +49,10 @@
 
 ## 4. Gán nhãn
 - **Hướng dẫn:** `huong_dan_gan_nhan.md` (phiên bản 1.1; bản 1.0 dùng cho đợt gán kép 1) — định nghĩa, dấu hiệu, quy tắc ca khó, ví dụ.
-- **Gán nhãn kép:** 526 tin (17,3%) do hai người gán độc lập, lấy mẫu phân tầng theo nguồn.
-- **Mức đồng thuận:** Cohen's κ = 0,671, khoảng tin cậy 95% (bootstrap) [0,615; 0,726].
+- **Gán nhãn kép:** 536 tin (20,0% số tin khác nhau) do hai người gán độc lập, lấy mẫu phân tầng theo nguồn
+  (đợt 1: 526 tin bộ nền; đợt 2: 10 tin tự thu).
+- **Mức đồng thuận:** đợt 1 Cohen's κ = 0,671, khoảng tin cậy 95% (bootstrap) [0,615; 0,726]; đợt 2 hai người
+  đồng ý 10/10 tin nhưng cả 10 tin cùng một lớp nên κ không xác định; gộp hai đợt κ = 0,683.
 - **Phân xử:** tin bất đồng do người thứ ba quyết định nhãn cuối.
 
 ## 5. Tiền xử lý
@@ -62,5 +64,7 @@ Chuẩn hóa Unicode NFC, chuẩn hóa vị trí dấu thanh (hoà → hòa), kh
 - **Không phù hợp:** suy luận về cá nhân; triển khai chặn tin nhắn thực tế khi chưa đánh giá thêm.
 
 ## 7. Phân phối và bảo trì
-Không công bố công khai; chỉ chia sẻ với giảng viên và hội đồng chấm qua kho Git riêng tư.
-Bộ dữ liệu được xóa sau khi kết thúc học phần.
+Bản đã ẩn danh được công bố trong kho GitHub công khai của nhóm (https://github.com/PhamQuangHuy05/BaiTapLon)
+để kiểm tra và tái lập; phần dữ liệu nền giữ giấy phép CC BY 4.0 của tác giả gốc (ghi nguồn, nêu rõ thay đổi:
+che lại thông tin, gán lại 3 lớp). Dữ liệu thô chưa ẩn danh chỉ nằm trên máy người thu thập. Người đóng góp
+có thể yêu cầu rút tin; tin sẽ bị xóa ở phiên bản tiếp theo của kho.
