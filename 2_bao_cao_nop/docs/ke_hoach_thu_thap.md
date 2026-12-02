@@ -1,5 +1,15 @@
 # Kế hoạch dữ liệu Phần D (≥ 3.000 tin)
 
+> **Kết quả thực hiện (12/2026)** — kế hoạch bên dưới là bản lập ban đầu; kết quả cuối cùng:
+> - **3.039 bản ghi** có nhãn (890 hợp lệ / 1.419 quảng cáo / 730 lừa đảo): 2.991 tin bộ nền (giữ 362 bản trùng
+>   nguyên văn, tức 2.629 nội dung khác nhau) + 48 tin tự thu (39 tin lừa đảo từ hộp thư của thành viên Huy,
+>   9 tin trích báo chí). Tổng **2.677 nội dung khác nhau**.
+> - Không thu đủ khoảng 600 tin tự thu như kế hoạch (hộp thư các thành viên ít tin mới; báo chí chủ yếu đăng
+>   ảnh chụp, không trích nguyên văn). Vì vậy tập kiểm tra được lấy là **20% tin mới nhất của từng lớp**.
+> - Gán nhãn: đợt 1 gán kép 526 tin, κ = 0,671, phân xử 102 tin; đợt 2 gán kép 10 tin (đồng ý 10/10, κ không
+>   xác định vì một lớp). Hướng dẫn gán nhãn nâng lên bản 1.1.
+> - Chi tiết: báo cáo, chương Phần D; `datasheet.md`.
+
 ## 1. Dữ liệu nền: bộ SMS tiếng Việt công khai (đã tải)
 
 - **Nguồn:** [trannguyenthaituan/vietnamese_sms_dataset](https://huggingface.co/datasets/trannguyenthaituan/vietnamese_sms_dataset)
@@ -7,8 +17,8 @@
 - **Trích dẫn:** Tran, Le, Nguyen, Nguyen, Mai (2026), *Vietnamese SMS Dataset with Quality Assurance*, IEEE Access.
 - **Nội dung:** 2.991 tin SMS thật, người gửi đã đồng ý, đã được tác giả che thông tin cá nhân; 2 nhãn
   (0 = hợp lệ, 1 = rác/lừa đảo); có ngày nhận.
-- **Nhóm đã xử lý** (`python partD/import_hf.py`):
-  bỏ 362 tin trùng nguyên văn → **2.629 tin**; chạy lại công cụ che của nhóm (`anonymize.py`);
+- **Nhóm đã xử lý** (`python partD/import_hf.py --keep-duplicates`):
+  362 bản trùng nguyên văn được giữ lại (2.629 nội dung khác nhau, 2.991 bản ghi); chạy lại công cụ che của nhóm (`anonymize.py`);
   76 tin bị gắn cờ `needs_review` **đã soát tay**: 10 tin phải che thêm (họ tên kèm ngày sinh, tên chủ tài
   khoản, tên người liên hệ, địa chỉ, mã vé, phần còn lại của số điện thoại), ghi ở `data/raw/soat_tay.csv`; thêm cột `goi_y` (nhãn gợi ý 3 lớp, **chưa phải nhãn cuối**).
   Kết quả ở `1_ma_nguon/data/raw_anon.csv`.
