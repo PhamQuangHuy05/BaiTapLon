@@ -22,10 +22,10 @@ quảng cáo và lừa đảo, nhóm \emph{gán lại toàn bộ} thành ba lớ
 lấy mẫu phân tầng.
 \item \textbf{Tin nhóm tự thu thập:} 48 tin của thành viên Huy --- 39 tin lừa đảo/cờ bạc trong hộp thư rác
 của chính mình (05--11/2026, có phiếu đồng ý, \path{2_bao_cao_nop/docs/phieu_dong_y.md}) và 9 tin trích nguyên
-văn trên báo chí (lsvn.vn, vnreview.vn, 24hmoney.vn, baodautu.vn, vietnamnet.vn, vneconomy.vn; 7 tin bị cắt dở).
-Các tin này đang được gán nhãn ở đợt 2 nên \emph{chưa} có trong kết quả dưới đây. \TODO{tin tự thu của các thành
-viên khác và tổng sau đợt 2}.
+văn trên báo chí (lsvn.vn, vnreview.vn, 24hmoney.vn, baodautu.vn, vietnamnet.vn, vneconomy.vn; 7 tin bị cắt dở
+được giữ và đánh dấu \texttt{partial=1}). Các tin này được gán nhãn ở đợt 2.
 \end{enumerate}
+\textbf{Tổng:} 3.039 bản ghi (2.677 nội dung khác nhau), gồm 890 hợp lệ, 1.419 quảng cáo, 730 lừa đảo.
 Ngày trong bộ nền là theo đợt thu thập: hai tuần cuối (27/7--03/8/2026, 840 tin) \emph{không có} tin
 rác/lừa đảo nào, nên ``20\% tin mới nhất'' tính chung cho mọi lớp sẽ gần như không có tin lừa đảo (thử nghiệm:
 2/523 tin). Vì vậy tập kiểm tra được lấy là 20\% tin mới nhất \emph{của từng lớp} (mục~\ref{sec:D-protocol}).
@@ -71,7 +71,7 @@ Các tin bất đồng do người thứ ba phân xử; quy tắc mới được
 \begin{tabular}{lc}\toprule
 Đại lượng & Giá trị\\\midrule
 Bộ nền: hợp lệ / quảng cáo / lừa đảo & 823 / 1.195 / 611 ($n=2.629$)\\
-Thêm tin tự thu: tổng (ba lớp) & \TODO{n = \dots\ (\dots/\dots/\dots)}\\
+Thêm tin tự thu: tổng (ba lớp) & 3.039 (890 / 1.419 / 730)\\
 Số tin gán nhãn kép, đợt 1 (tỷ lệ) & 526 (20,0\% bộ nền)\\
 $p_o$, $p_e$ & 0,806; 0,410\\
 Cohen's $\kappa$ (KTC 95\%) & 0,671 [0,615; 0,726]\\
@@ -104,8 +104,14 @@ cho ba trường hợp trên; tin bất đồng do thành viên thứ ba phân x
 \texttt{lua\_dao}, 41 tin \texttt{quang\_cao} và 61 tin \texttt{hop\_le} (phần lớn là tin OTP và thông báo dịch vụ
 thật); trong 1.918 tin gốc ``hợp lệ'' có 1.154 tin là quảng cáo của nhà mạng/cửa hàng (bộ gốc không tách lớp này)
 và 2 tin lừa đảo. Như vậy lớp \texttt{quang\_cao} gần như hoàn toàn đến từ nhãn gốc ``hợp lệ'', cho thấy việc gán
-lại ba lớp là cần thiết. \TODO{$\kappa$ đợt 2
-(tin tự thu thập, gán theo hướng dẫn 1.1) để kiểm chứng hướng dẫn mới.}
+lại ba lớp là cần thiết.
+
+\paragraph{Đợt 2 (tin tự thu thập, hướng dẫn 1.1).} 48 tin được lấy mẫu như đợt 1: 10 tin (20,8\%) gán kép độc
+lập, 38 tin gán đơn. Hai người đồng ý 10/10 tin ($p_o=1$), nhưng cả 10 tin đều được gán \texttt{lua\_dao} nên
+$p_e=1$ và $\kappa=\frac{p_o-p_e}{1-p_e}$ \emph{không xác định} (0/0): khi chỉ một lớp xuất hiện, $\kappa$ không
+phân biệt được đồng thuận thật với đồng thuận do ngẫu nhiên. Vì vậy đợt 2 \emph{chưa kiểm chứng được} hướng
+dẫn 1.1; cần một đợt gán kép có đủ ba lớp. Gộp hai đợt (536 tin): $p_o=0{,}810$, $\kappa=0{,}683$
+[0,628; 0,737] (\path{results/kappa_gop_2_dot.json}).
 
 \section{Tiền xử lý và đặc trưng}
 \path{partD/text_norm.py} thực hiện tuần tự:
@@ -160,12 +166,13 @@ báo cáo thêm độ nhạy của quyết định khi chi phí bỏ lọt lừa
 \begin{enumerate}
 \item \textbf{Nhóm bản trùng.} Các bản ghi có cùng nội dung (sau chuẩn hóa) gom thành một nhóm và luôn ở
 cùng một phía của mọi lần chia, kể cả các tin chỉ trùng sau khi che thông tin (vd. hai tin OTP khác mã):
-2.976 bản ghi có ngày thuộc 2.383 nhóm.
+3.024 bản ghi có ngày thuộc 2.430 nhóm.
 \item \textbf{Chia theo thời gian, theo từng lớp.} Với mỗi lớp, các nhóm \emph{mới nhất} (theo lần xuất
 hiện cuối) chiếm khoảng 20\% số bản ghi của lớp đó làm tập kiểm tra, chỉ dùng một lần ở cuối. Cách này vẫn
 đo khả năng dự đoán tin \emph{mới hơn} mọi tin huấn luyện cùng lớp, đồng thời bảo đảm cả ba lớp có mặt trong
-tập kiểm tra khi các lớp được thu ở các giai đoạn khác nhau. Tập kiểm tra: 603 bản ghi (177 hợp lệ, 283 quảng
-cáo, 143 lừa đảo); 15 tin không có ngày bị loại.
+tập kiểm tra khi các lớp được thu ở các giai đoạn khác nhau. Tập kiểm tra: 605 bản ghi (177 hợp lệ, 283 quảng
+cáo, 145 lừa đảo, trong đó 17 tin lừa đảo nhóm tự thu ngày 03/8--30/11/2026, mới hơn mọi tin huấn luyện);
+15 tin không có ngày bị loại.
 \item \textbf{Kiểm định chéo gốc thời gian (5 phần gập).} Phần còn lại xếp theo lần xuất hiện đầu của nhóm,
 chia 6 khối liên tiếp $B_0,\dots,B_5$ (cắt tại ranh giới nhóm); phần gập $k$ huấn luyện trên
 $B_0\cup\dots\cup B_{k-1}$, kiểm định trên $B_k$.
@@ -212,27 +219,28 @@ cậy của $\hat p(\texttt{lua\_dao})$ cho ba mô hình. Phải: ma trận nh�
 \label{fig:D-eval}
 \end{figure}
 
-\paragraph{Thảo luận.} (1) \emph{So sánh mô hình.} LR-softmax tự cài đặt đạt F1 macro kiểm tra cao nhất
-(0,848) và chi phí kỳ vọng thấp nhất khi quyết định theo Bayes (0,964), nhưng khoảng tin cậy của cả ba mô hình
-chồng lấn nhau (0,79--0,88), và ở thước đo 5 mô hình gập thì SVM nhỉnh hơn ($0{,}751\pm0{,}073$ so với
-$0{,}740\pm0{,}085$). Không có mô hình nào vượt trội có ý nghĩa thống kê; với cùng đặc trưng TF-IDF, ba bộ phân
-loại tuyến tính cho kết quả tương đương. Recall lừa đảo tại FPR 1\% dao động rất mạnh (KTC 0,37--0,71 với
-LR; $\pm0{,}12$--$0{,}20$ giữa các mô hình gập) vì ngưỡng FPR 1\% chỉ dựa trên khoảng 5 tin không lừa đảo
-có điểm cao nhất trong 460 tin. (2) \emph{Kiểm định và kiểm tra.} F1 kiểm định chéo (0,67--0,72) thấp hơn F1
-kiểm tra của mô hình cuối (0,82--0,85) vì các phần gập đầu chỉ huấn luyện trên 1/6--2/6 dữ liệu; so sánh
-công bằng là F1 kiểm tra của 5 mô hình gập (0,71--0,75), gần với kiểm định. Do tin hợp lệ và quảng cáo trong
-tập kiểm tra đều cùng một ngày (03/8/2026), mức trôi khái niệm đo được ở đây chủ yếu là của lớp lừa đảo.
-(3) \emph{Hiệu chuẩn.} Naive Bayes quá tự tin mạnh ($T=5{,}33$; ECE $0{,}132\to0{,}021$) do giả thiết độc lập
-bị vi phạm giữa các n-gram chồng lấn; điểm của SVM là lề chứ không phải xác suất ($T=0{,}44$; ECE
-$0{,}153\to0{,}040$). LR vốn đã gần hiệu chuẩn (ECE thô 0,035; $T=0{,}82$) và temperature scaling học trên
-khối $B_5$ không cải thiện thêm (0,041) --- dấu hiệu khối hiệu chuẩn khác phân phối với tập kiểm tra.
-(4) \emph{Quyết định theo chi phí.} Quy tắc Bayes giảm chi phí kỳ vọng của LR 25\% ($1{,}287\to0{,}964$),
-đổi lại F1 macro giảm ($0{,}848\to0{,}810$): recall lừa đảo tăng lên 0,867 nhưng 27,7\% tin hợp lệ bị cảnh
-báo nhầm. Bảng độ nhạy cho thấy đánh đổi rõ: chi phí bỏ lọt 10 $\to$ 50 làm recall tăng 0,79 $\to$ 0,93 và
-tỷ lệ cảnh báo nhầm tăng 0,17 $\to$ 0,42 --- chọn chi phí là quyết định nghiệp vụ, không phải kỹ thuật.
+\paragraph{Thảo luận.} (1) \emph{So sánh mô hình.} SVM đạt F1 macro kiểm tra cao nhất (0,852), LR-softmax tự
+cài đặt 0,840, Naive Bayes 0,819, nhưng khoảng tin cậy của cả ba chồng lấn nhau (0,79--0,88); ở thước đo 5 mô
+hình gập cũng vậy ($0{,}749\pm0{,}091$, $0{,}737\pm0{,}089$, $0{,}715\pm0{,}095$). Không mô hình nào vượt trội
+có ý nghĩa thống kê: với cùng đặc trưng TF-IDF, ba bộ phân loại tuyến tính tương đương. Recall lừa đảo tại
+FPR 1\% dao động rất mạnh (KTC 0,17--0,70 với LR) vì ngưỡng FPR 1\% chỉ dựa trên khoảng 5 tin có điểm cao
+nhất trong 460 tin không lừa đảo; tại FPR 5\% ổn định hơn (0,72--0,77). (2) \emph{Kiểm định, kiểm tra và trôi
+khái niệm.} F1 kiểm định chéo (0,65--0,70) thấp hơn F1 kiểm tra của mô hình cuối (0,82--0,85) vì các phần gập đầu
+chỉ huấn luyện trên 1/6--2/6 dữ liệu; so sánh công bằng là F1 kiểm tra của 5 mô hình gập (0,72--0,75). Với 17 tin
+lừa đảo nhóm tự thu (08--11/2026, mới hơn mọi tin huấn luyện), LR phát hiện đúng 16 tin; tin bỏ lọt là quảng cáo
+cờ bạc (``BM88 khuyến mãi tiền gửi lần đầu'') bị xếp vào \texttt{quang\_cao} --- đúng loại tin gây bất đồng khi
+gán nhãn. Tin hợp lệ và quảng cáo trong tập kiểm tra cùng một ngày, nên trôi khái niệm chỉ đo được cho lớp lừa đảo.
+(3) \emph{Hiệu chuẩn.} Naive Bayes quá tự tin ($T=4{,}01$; ECE $0{,}130\to0{,}060$) do giả thiết độc lập bị
+vi phạm giữa các n-gram chồng lấn; điểm của SVM là lề chứ không phải xác suất ($T=0{,}36$; ECE
+$0{,}189\to0{,}049$). LR vốn đã gần hiệu chuẩn (ECE thô 0,027; $T=0{,}80$) và temperature scaling học trên khối
+$B_5$ không cải thiện thêm (0,035) --- dấu hiệu khối hiệu chuẩn khác phân phối với tập kiểm tra.
+(4) \emph{Quyết định theo chi phí.} Quy tắc Bayes giảm chi phí kỳ vọng của LR 24\% ($1{,}360\to1{,}031$), đổi lại
+F1 macro giảm ($0{,}840\to0{,}805$): recall lừa đảo lên 0,855 nhưng 28,2\% tin hợp lệ bị cảnh báo nhầm. Chi
+phí bỏ lọt 10 $\to$ 50 làm recall tăng 0,80 $\to$ 0,92 và tỷ lệ cảnh báo nhầm tăng 0,19 $\to$ 0,43 --- chọn
+chi phí là quyết định nghiệp vụ, không phải kỹ thuật.
 
 \section{Điều chỉnh khi tỷ lệ tin lừa đảo lúc triển khai thay đổi}
-Tỷ lệ tin lừa đảo trong dữ liệu huấn luyện $\pi=0{,}229$ cao hơn nhiều so với hộp thư thật.
+Tỷ lệ tin lừa đảo trong dữ liệu huấn luyện $\pi=0{,}241$ cao hơn nhiều so với hộp thư thật.
 Mô phỏng môi trường triển khai bằng cách lấy mẫu con tập kiểm tra sao cho tỷ lệ lừa đảo
 $\pi'\in\{2\%,5\%,10\%,30\%\}$ (5 lần lấy mẫu mỗi mức), rồi so sánh ba cách dùng xác suất của
 LR-softmax đã hiệu chuẩn: (a) không điều chỉnh; (b) điều chỉnh theo Mệnh đề~\ref{prop:B6} với $\pi'$
@@ -252,11 +260,11 @@ $\pi'$ & Cách dùng xác suất & Log-loss & ECE & Chi phí kỳ vọng\\\midru
 \caption{Hiệu quả của điều chỉnh tỷ lệ lớp (trung bình $\pm$ độ lệch chuẩn qua 5 lần lấy mẫu con).}
 \end{table}}
 \noindent\textbf{Nhận xét.} Khi tỷ lệ lừa đảo lúc triển khai nhỏ ($\pi'=2\%$), xác suất không điều chỉnh
-đánh giá quá cao rủi ro: điều chỉnh theo Mệnh đề~\ref{prop:B6} giảm log-loss một nửa ($0{,}110\to0{,}052$),
-ECE từ 0,061 xuống 0,009 và chi phí kỳ vọng từ 0,58 xuống 0,28. Lợi ích giảm dần khi $\pi'$ tiến về
-$\pi=0{,}229$ (ở $\pi'=30\%$ chỉ còn cải thiện nhỏ), đúng như công thức: số hạng hiệu chỉnh
+đánh giá quá cao rủi ro: điều chỉnh theo Mệnh đề~\ref{prop:B6} giảm log-loss hơn một nửa ($0{,}124\to0{,}054$),
+ECE từ 0,065 xuống 0,011 và chi phí kỳ vọng từ 0,62 xuống 0,24. Lợi ích giảm dần khi $\pi'$ tiến về
+$\pi=0{,}241$ (ở $\pi'=30\%$ chỉ còn cải thiện nhỏ), đúng như công thức: số hạng hiệu chỉnh
 $\log\frac{\pi'(1-\pi)}{\pi(1-\pi')}$ tiến về 0. Ước lượng EM không cần nhãn đạt gần như cùng hiệu quả với
-trường hợp biết $\pi'$; $\hat\pi'$ hơi thấp hơn giá trị thật (0,010 / 0,044 / 0,087 / 0,267 so với 0,02 /
+trường hợp biết $\pi'$; $\hat\pi'$ hơi thấp hơn giá trị thật (0,018 / 0,046 / 0,085 / 0,265 so với 0,02 /
 0,05 / 0,10 / 0,30). Lấy mẫu con giữ nguyên $p(x\mid y)$ nên giả thiết của B.6 thỏa mãn; sai lệch còn lại của
 EM đến từ việc xác suất gốc chưa hiệu chuẩn hoàn hảo.
 
@@ -267,29 +275,28 @@ trưng theo tương phản $w_{jk}-\frac13\sum_lw_{jl}$.
 \noindent\textbf{Nhận xét đặc trưng.} Lớp lừa đảo dựa mạnh nhất vào thẻ \texttt{<URL>} (đường dẫn), các
 n-gram ký tự quanh dấu ngoặc vuông và dấu hai chấm (tên thương hiệu giả trong ngoặc như ``[Vietcombank]'',
 ``(TB):''), mảnh ``bid'' của các tên miền giả BIDV, ``zalo'', ``nhập <URL>'', ``thông báo''. Lớp quảng cáo dựa
-vào ``ưu đãi'', ``soạn \dots\ gửi <NUMBER>'' (cú pháp đăng ký gói), ``data'', ``voucher''. Lớp hợp lệ dựa
-vào ``mã xác'', ``giao dịch'', ``tân thủ'', ``CCCD chip''. Mô hình học được dấu hiệu bề mặt hợp lý nhưng phụ
+vào ``ưu đãi'', ``soạn \dots\ gửi'' (cú pháp đăng ký gói), ``data'', ``voucher''. Lớp hợp lệ dựa
+vào ``mã xác (thực)'', ``tân thủ'', ``ngày của'', ``data trong'' (thông báo dung lượng). Mô hình học được dấu hiệu bề mặt hợp lý nhưng phụ
 thuộc nhiều vào \texttt{<URL>}, nguồn gốc của phần lớn lỗi bên dưới.
 
-\paragraph{Phân tích lỗi.} Với quyết định Bayes, LR-softmax sai 102/603 tin (\path{results/partD_errors_real.csv}):
-49 tin hợp lệ bị cảnh báo lừa đảo, 15 quảng cáo bị cảnh báo lừa đảo, 19 tin lừa đảo bị bỏ lọt (10 vào hợp lệ,
-9 vào quảng cáo), 19 nhầm giữa hợp lệ và quảng cáo. Các lỗi điển hình chia thành năm nhóm:
+\paragraph{Phân tích lỗi.} Với quyết định Bayes, LR-softmax sai 105/605 tin (\path{results/partD_errors_real.csv}):
+50 tin hợp lệ bị cảnh báo lừa đảo, 14 quảng cáo bị cảnh báo lừa đảo, 21 tin lừa đảo bị bỏ lọt (12 vào hợp lệ,
+9 vào quảng cáo), 20 nhầm giữa hợp lệ và quảng cáo. Các lỗi điển hình chia thành năm nhóm:
 \begin{enumerate}[nosep]
 \item \emph{Tin giao dịch thật có đường dẫn} bị cảnh báo nhầm: ``Tiki xin gửi bạn link download app: <URL>''
-($\hat p=0{,}93$), ``đơn hàng \dots\ đang được giao đến bạn, theo dõi tại <URL>'' (0,87), quà tri ân VNPAY
+($\hat p=0{,}98$), ``đơn hàng \dots\ đang được giao đến bạn, theo dõi tại <URL>'' (0,89), quà tri ân VNPAY
 kèm <URL> (0,80). Thẻ \texttt{<URL>} quá mạnh; cần đặc trưng về \emph{tên miền} thay vì che hết đường dẫn.
 \item \emph{Cảnh báo chính thống mang từ vựng lừa đảo}: tin của Phòng CSGT Công an TP.HCM khuyến cáo ``CSGT
-không gọi điện yêu cầu chuyển tiền'' ($0{,}86$) --- túi n-gram không hiểu phủ định và ngữ cảnh.
-\item \emph{Mã kích hoạt/mật khẩu thật}: ``GS25 \dots\ password của bạn là Code: <NUMBER>'' (0,81),
-``TPBank \dots\ yêu cầu kích hoạt eToken+'' (0,62).
-\item \emph{Tin cá nhân, giao hàng viết tắt, không dấu}: ``sáng giờ gọi e 2 lần để giao hàng r'' (0,63),
-``chú ý điện thoại để shipper giao hàng'' (0,62) --- loại tin ít trong dữ liệu huấn luyện.
+không gọi điện yêu cầu chuyển tiền'' ($0{,}85$) --- túi n-gram không hiểu phủ định và ngữ cảnh.
+\item \emph{Mã kích hoạt/mật khẩu thật}: ``GS25 \dots\ password của bạn là Code: <NUMBER>'' (0,80),
+``TPBank \dots\ yêu cầu kích hoạt eToken+'' (0,61).
+\item \emph{Tin cá nhân, giao hàng viết tắt, không dấu}: ``chú ý điện thoại để shipper giao hàng'' (0,66),
+``sáng giờ gọi e 2 lần để giao hàng r'' (0,56) --- loại tin ít trong dữ liệu huấn luyện.
 \item \emph{Lừa đảo bỏ lọt vì giống tin thật}: ``kế toán cty lỡ chuyển dư <MONEY>, phiền chuyển lại qua số
-<ACCOUNT>'' ($\hat p=0{,}19$; đúng kịch bản ``chuyển nhầm tiền'' Công an TP Hà Nội cảnh báo ngày
-28/11/2026, không có đường dẫn); ``Thuê bao chưa chuẩn hóa thông tin, sẽ bị khóa 1 chiều'' (0,18);
-``VCB Digibank phát hiện kích hoạt trên thiết bị lạ'' (0,17, ba bản trùng cùng nằm trong tập kiểm tra);
-``để hủy giao dịch, vui lòng đọc mã xác thực cho nhân viên đang gọi đến'' (0,14) --- câu chứa cụm ``tuyệt
-đối không cung cấp'' giống tin OTP thật.
+<ACCOUNT>'' ($\hat p=0{,}20$; đúng kịch bản ``chuyển nhầm tiền'' Công an TP Hà Nội cảnh báo ngày
+28/11/2026, không có đường dẫn); ``VCB Digibank phát hiện kích hoạt trên thiết bị lạ'' (0,16, ba bản trùng
+cùng nằm trong tập kiểm tra); ``để hủy giao dịch, vui lòng đọc mã xác thực cho nhân viên đang gọi đến''
+(0,11) --- câu chứa cụm ``tuyệt đối không cung cấp'' giống tin OTP thật.
 \end{enumerate}
 Nhóm 1--4 cho thấy mô hình thiên về cảnh báo khi có đường dẫn (cũng là hệ quả mong muốn của ma trận chi
 phí); nhóm 5 là các kịch bản \emph{không dùng đường dẫn} (lừa qua cuộc gọi, chuyển nhầm tiền), nguy hiểm nhất
@@ -298,10 +305,9 @@ gán \texttt{hop\_le}), đúng nhóm tin gây bất đồng ở mục~\ref{sec:D
 
 \section{Hạn chế và hướng phát triển}
 \begin{itemize}[nosep]
-\item Dữ liệu chủ yếu đến từ một bộ công khai trong ba tháng (05--08/2026); tin hợp lệ và quảng cáo trong
-tập kiểm tra cùng một ngày, nên mức trôi khái niệm đo được chưa đầy đủ. Tin tự thu thập mới hơn (đợt 2) sẽ
-cho đánh giá sát hơn. Bộ dữ liệu có 2.629 nội dung khác nhau (2.991 bản ghi tính cả bản trùng), chưa đạt
-3.000 nội dung khác nhau.
+\item Dữ liệu chủ yếu đến từ một bộ công khai trong ba tháng (05--08/2026); tin tự thu thập mới chỉ có 48 tin
+và toàn là lừa đảo, nên trôi khái niệm của tin hợp lệ/quảng cáo chưa đo được. Bộ dữ liệu có 3.039 bản ghi
+nhưng 2.677 nội dung khác nhau, chưa đạt 3.000 nội dung khác nhau.
 \item Tin lừa đảo từ bản tin cảnh báo/báo chí là các kịch bản \emph{đã bị phát hiện}; tin hợp lệ lệch về
 nhóm tình nguyện viên (sinh viên).
 \item Mô hình túi n-gram không nắm ngữ nghĩa sâu; có thể bổ sung mô hình ngôn ngữ tiền huấn luyện tiếng
