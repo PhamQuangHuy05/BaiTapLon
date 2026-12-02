@@ -59,7 +59,7 @@ và n-gram ký tự (2--5), hiệu chuẩn bằng temperature scaling, quyết �
 Bảng~\ref{tab:cost}. Siêu tham số $\lambda=$ \Dval{Lambda}, nhiệt độ $T=$ \Dval{Temp}.
 \item[Mục đích] Hỗ trợ cảnh báo tin nhắn đáng ngờ, minh họa học thuật. Không dùng để tự động chặn hay xóa tin
 nhắn của người dùng, không làm bằng chứng pháp lý.
-\item[Dữ liệu] Huấn luyện và kiểm định trên tin cũ hơn; kiểm tra trên 20\% tin mới nhất (\Dval{TestPeriod}).
+\item[Dữ liệu] Huấn luyện và kiểm định trên tin cũ hơn; kiểm tra trên 20\% tin mới nhất của từng lớp (\Dval{TestPeriod}); bản trùng nguyên văn luôn cùng một phía.
 \item[Chỉ số] F1 macro \Dval{Fone}; recall lớp lừa đảo tại tỷ lệ báo động giả 1\%: \Dval{Recall}; ECE sau hiệu chuẩn
 \Dval{ECE}; chi tiết ở Bảng~\ref{tab:D-main}.
 \item[Rủi ro] Báo động giả với tin OTP hoặc giao dịch thật; suy giảm theo thời gian do kịch bản lừa đảo mới;

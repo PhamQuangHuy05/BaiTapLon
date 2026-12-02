@@ -12,9 +12,9 @@
 
 ## 2. Thành phần
 - **Đơn vị dữ liệu:** một tin nhắn văn bản (SMS hoặc tin nhắn ứng dụng OTT) đã ẩn danh hóa.
-- **Số lượng:** …… tin — hợp lệ ……, quảng cáo rác ……, lừa đảo …….
-- **Theo nguồn:** …….
-- **Khoảng thời gian:** …….
+- **Số lượng:** 2991 tin — hợp lệ 887, quảng cáo rác 1416, lừa đảo 688.
+- **Theo nguồn:** hf_vietnamese_sms: 2991.
+- **Khoảng thời gian:** 2026-05-28 – 2026-08-03.
 - **Các trường:**
 
   | Trường | Ý nghĩa |
@@ -49,8 +49,8 @@
 
 ## 4. Gán nhãn
 - **Hướng dẫn:** `huong_dan_gan_nhan.md` (phiên bản 1.1; bản 1.0 dùng cho đợt gán kép 1) — định nghĩa, dấu hiệu, quy tắc ca khó, ví dụ.
-- **Gán nhãn kép:** …… tin (……) do hai người gán độc lập, lấy mẫu phân tầng theo nguồn.
-- **Mức đồng thuận:** Cohen's κ = ……, khoảng tin cậy 95% (bootstrap) …….
+- **Gán nhãn kép:** 526 tin (17,6%) do hai người gán độc lập, lấy mẫu phân tầng theo nguồn.
+- **Mức đồng thuận:** Cohen's κ = 0,671, khoảng tin cậy 95% (bootstrap) [0,615; 0,726].
 - **Phân xử:** tin bất đồng do người thứ ba quyết định nhãn cuối.
 
 ## 5. Tiền xử lý
