@@ -64,7 +64,8 @@ Các tin bất đồng do người thứ ba phân xử; quy tắc mới được
 \begin{table}[H]\centering\small
 \begin{tabular}{lc}\toprule
 Đại lượng & Giá trị\\\midrule
-Tổng số tin (hợp lệ / quảng cáo / lừa đảo) & \TODO{n = \dots\ (\dots / \dots / \dots)}\\
+Bộ nền sau gán nhãn (hợp lệ / quảng cáo / lừa đảo) & 2.629 (823 / 1.195 / 611)\\
+Tổng sau khi thêm tin tự thu & \TODO{n = \dots\ (\dots / \dots / \dots)}\\
 Số tin gán nhãn kép, đợt 1 (tỷ lệ) & 526 (20,0\% bộ nền)\\
 $p_o$, $p_e$ & 0,806; 0,410\\
 Cohen's $\kappa$ (KTC 95\%) & 0,671 [0,615; 0,726]\\
@@ -90,7 +91,14 @@ thấp hơn ngưỡng 0,7 nhóm tự đặt. 102 tin bất đồng tập trung �
 \texttt{M0M0}) báo ``đăng nhập thiết bị lạ'' kèm đường dẫn (27 tin \texttt{hop\_le}/\texttt{lua\_dao});
 (iii) quảng cáo cờ bạc và ``việc nhẹ lương cao''. Lớp \texttt{lua\_dao} có mức đồng thuận thấp nhất
 (32 tin cả hai cùng gán so với 47 và 66 tin mỗi người gán). Hướng dẫn được nâng lên phiên bản 1.1 với các quy tắc
-cho ba trường hợp trên; tin bất đồng do thành viên thứ ba phân xử theo phiên bản 1.1. \TODO{$\kappa$ đợt 2
+cho ba trường hợp trên; tin bất đồng do thành viên thứ ba phân xử theo phiên bản 1.1: 50 tin theo người A, 48 tin theo người B,
+4 tin chọn nhãn thứ ba (43 \texttt{lua\_dao}, 37 \texttt{quang\_cao}, 22 \texttt{hop\_le}).
+
+\paragraph{So với nhãn gốc hai lớp.} Trong 711 tin bộ nền gán ``rác/lừa đảo'', nhóm gán lại 609 tin
+\texttt{lua\_dao}, 41 tin \texttt{quang\_cao} và 61 tin \texttt{hop\_le} (phần lớn là tin OTP và thông báo dịch vụ
+thật); trong 1.918 tin gốc ``hợp lệ'' có 1.154 tin là quảng cáo của nhà mạng/cửa hàng (bộ gốc không tách lớp này)
+và 2 tin lừa đảo. Như vậy lớp \texttt{quang\_cao} gần như hoàn toàn đến từ nhãn gốc ``hợp lệ'', cho thấy việc gán
+lại ba lớp là cần thiết. \TODO{$\kappa$ đợt 2
 (tin tự thu thập, gán theo hướng dẫn 1.1) để kiểm chứng hướng dẫn mới.}
 
 \section{Tiền xử lý và đặc trưng}
