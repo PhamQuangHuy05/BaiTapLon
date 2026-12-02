@@ -31,6 +31,10 @@ _ACCOUNT = re.compile(r"(?ix)(?:stk|số\s*tk|so\s*tk|tài\s*khoản|tai\s*khoan
 # tên đăng nhập sau "account/username/user" có chữ số hoặc dấu gạch dưới (vd. t008_ftth_thanglq24 chứa tên người)
 _USER = re.compile(r"(?i)\b(?:account|acc|username|user|tên đăng nhập|ten dang nhap)\s*[:=]?\s*"
                    r"((?=[\w.]*[\d_])[a-z][\w.]{5,})")
+# mật khẩu / mã PIN / OTP đứng sau "... là|la|is|:" (vd. "Mat khau dang nhap ... la: vM9KUy", "Ma OTP la 3972");
+# giá trị phải có chữ số hoặc ký tự đặc biệt để không che nhầm từ thường
+_SECRET = re.compile(r"(?i)\b(?:mật\s*khẩu|mat\s*khau|password|mã\s*pin|ma\s*pin|pin\s*code|otp)\b[^.<\n]{0,40}?"
+                     r"(?:\blà\b|\bla\b|\bis\b|:)\s*:?\s*((?=[A-Za-z0-9$@#!%*?&]*[\d$@#!%*?&])[A-Za-z0-9$@#!%*?&]{4,16})(?![\w$@#!%*?&])")
 # tên tài khoản mạng xã hội dạng @ten (Telegram, TikTok...); email đã được che trước đó
 _HANDLE = re.compile(r"(?<![\w.@</])@[A-Za-z][A-Za-z0-9_]{3,31}\b(?!\.\w)")  # không che @ten.mien (mã OTP tự điền)
 # tên tài khoản Internet cáp quang của nhà mạng (vd. t008_ftth_thanglq24, l072_gftth_tranlhn0), dù đứng ở đâu
@@ -69,6 +73,7 @@ def anonymize(text: str) -> tuple[str, bool]:
     t = _USER.sub(lambda m: m.group(0).replace(m.group(1), " <ACCOUNT> "), t)
     t = _FTTH.sub(" <ACCOUNT> ", t)
     t = _CODE.sub(lambda m: m.group(0).replace(m.group(1), " <CODE> "), t)
+    t = _SECRET.sub(lambda m: m.group(0)[: m.start(1) - m.start(0)] + " <CODE> ", t)
     t = _MONEY.sub(" <MONEY> ", t)
     t = _HOTLINE.sub(" <PHONE> ", t)
     t = _ID12.sub(" <ID> ", t)

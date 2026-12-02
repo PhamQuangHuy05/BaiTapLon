@@ -222,8 +222,28 @@ def cmd_merge(a):
         dbl.append(dA.index)
     lab = pd.concat(labs)
     lab = lab[~lab.index.duplicated(keep="last")]
+    # Xem lại nhãn sau khi phân tích lỗi: <thư mục>/xem_lai_nhan.xlsx (cột id, final) — nhóm thống nhất nhãn cho
+    # các ca khó; áp cho tin đó và mọi bản trùng cùng nội dung. Ô final trống = giữ nhãn cũ.
+    relabel = {}
+    for d in map(Path, a.dirs):
+        try:
+            rv = read_tab(find_tab(d, "xem_lai_nhan"))
+        except FileNotFoundError:
+            continue
+        rv = rv.dropna(subset=["final"])
+        bad = set(rv.final) - set(LABELS)
+        assert not bad, f"xem_lai_nhan: nhãn không hợp lệ {bad}"
+        relabel.update(dict(zip(rv.id, rv.final)))
     out = raw.drop(columns=[c for c in ["label"] if c in raw]).join(lab, how="left")
     out["double_labeled"] = out.index.isin(pd.Index([]).append(dbl))
+    out["relabeled"] = False
+    if relabel:
+        texts = {raw.loc[i, "text"]: lab_ for i, lab_ in relabel.items() if i in raw.index}
+        hit = out.text.isin(texts.keys())
+        changed = hit & (out.text.map(texts) != out.label)
+        out.loc[hit, "label"] = out.loc[hit, "text"].map(texts)
+        out.loc[changed, "relabeled"] = True
+        print(f"Xem lại nhãn: {len(relabel)} tin trong xem_lai_nhan.xlsx -> đổi nhãn {int(changed.sum())} bản ghi.")
     out["label_from_duplicate"] = False
     if a.fill_duplicates:  # bản trùng nguyên văn của một tin đã gán -> cùng nhãn (cùng nội dung thì cùng lớp)
         known = out.dropna(subset=["label"]).drop_duplicates("text").set_index("text").label
