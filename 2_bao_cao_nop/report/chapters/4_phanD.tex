@@ -307,8 +307,9 @@ và cần thêm dữ liệu cùng đặc trưng ngữ nghĩa. Một số lỗi c
 gán \texttt{hop\_le}; 7 bản ghi mẫu ``Bất động sản giá gốc CĐT, chiết khấu 15\% \dots'' gán
 \texttt{lua\_dao} trong khi bản cùng mẫu ở tập gán kép được phân xử là \texttt{quang\_cao}, mô hình dự đoán
 \texttt{quang\_cao} với $\hat p(\texttt{lua\_dao})\le0{,}01$), đúng nhóm tin gây bất đồng ở
-mục~\ref{sec:D-label}. Nhóm đưa các tin này vào \path{data/labeling/xem_lai_nhan.xlsx} để xem lại nhãn; nhãn chốt
-được \path{partD/labeling.py merge} áp cho mọi bản ghi cùng nội dung.
+mục~\ref{sec:D-label}. Nhóm đã xem lại 7 nội dung bất động sản này (\path{data/labeling/xem_lai_nhan.xlsx}) và
+quyết định giữ nguyên nhãn ban đầu, nên mẫu tin này vẫn mang hai nhãn khác nhau --- một nguồn nhiễu nhãn đã biết
+của bộ dữ liệu. Nếu sau này chốt lại, \path{partD/labeling.py merge} áp nhãn mới cho mọi bản ghi cùng nội dung.
 
 \section{Hạn chế và hướng phát triển}
 \begin{itemize}[nosep]
