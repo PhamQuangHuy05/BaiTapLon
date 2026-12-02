@@ -7,8 +7,10 @@ Chạy:
     python partD/train_eval.py --data data/demo_messages.csv --tag demo   (kiểm tra pipeline)
 
 Thiết kế đánh giá (chống rò rỉ & đo trôi khái niệm):
-  * Sắp theo thời gian; 20% tin MỚI NHẤT làm tập kiểm tra (chỉ dùng một lần ở cuối).
-  * 80% còn lại chia 6 khối liên tiếp B0..B5; kiểm định chéo gốc thời gian mở rộng
+  * Bản trùng nguyên văn (cùng nội dung) gom thành một nhóm, luôn nằm cùng một phía.
+  * Tập kiểm tra: 20% tin MỚI NHẤT của TỪNG LỚP (--split per_class, mặc định) hoặc của toàn bộ
+    (--split global); chỉ dùng một lần ở cuối.
+  * Phần còn lại chia 6 khối liên tiếp B0..B5 (cắt tại ranh giới nhóm); kiểm định chéo gốc thời gian mở rộng
     5 phần gập: huấn luyện B0..B(k-1), kiểm định Bk (k=1..5). Bộ vector hóa TF-IDF
     được khớp lại TRÊN TẬP HUẤN LUYỆN của từng phần gập.
   * Siêu tham số chọn theo F1 macro trung bình trên 5 phần gập (chỉ dữ liệu kiểm định).
@@ -107,6 +109,41 @@ def ensure_classes(model, Z):
     return out
 
 
+def split_by_time(df: pd.DataFrame, frac: float, mode: str):
+    """Chia theo thời gian, KHÔNG rò rỉ bản trùng.
+
+    * Nhóm = nội dung đã chuẩn hóa: các bản trùng nguyên văn (cùng một tin gửi hàng loạt) luôn ở cùng một phía.
+    * Tập kiểm tra: các nhóm MỚI NHẤT (theo lần xuất hiện cuối) chiếm ~frac số bản ghi — tính riêng cho từng
+      lớp (per_class) hoặc trên toàn bộ (global). per_class bảo đảm lớp nào cũng có tin mới trong tập kiểm tra
+      khi ngày thu thập của các lớp không trùng nhau (bộ nền: tin mới nhất toàn là tin hợp lệ).
+    * Phần phát triển (dev) xếp theo lần xuất hiện ĐẦU của nhóm rồi cắt 6 khối liên tiếp tại ranh giới nhóm.
+    """
+    df["grp"] = df.clean.str.lower().str.replace(r"\s+", " ", regex=True).str.strip()
+    g = df.groupby("grp").agg(first=("date", "min"), last=("date", "max"), size=("id", "size"),
+                              label=("label", lambda s: s.mode().iloc[0]))
+    g = g.sort_values(["last", "first"], ascending=False)
+    test_groups = set()
+    parts = [g] if mode == "global" else [g[g.label == lab] for lab in LABELS]
+    for part in parts:
+        target, acc = frac * part["size"].sum(), 0
+        for grp, row in part.iterrows():
+            if acc >= target:
+                break
+            test_groups.add(grp)
+            acc += row["size"]
+    is_test = df.grp.isin(test_groups)
+    test = df[is_test].sort_values(["date", "id"]).reset_index(drop=True)
+    dev = df[~is_test].copy()
+    dev["g_first"] = dev.grp.map(g["first"])
+    dev = dev.sort_values(["g_first", "grp", "date", "id"]).reset_index(drop=True)
+    starts = np.flatnonzero(np.r_[True, dev.grp.values[1:] != dev.grp.values[:-1]])  # đầu mỗi nhóm
+    cuts = [starts[np.searchsorted(starts, round(k * len(dev) / 6))] if round(k * len(dev) / 6) <= starts[-1]
+            else len(dev) for k in range(1, 6)]
+    edges = [0, *cuts, len(dev)]
+    blocks = [np.arange(edges[i], edges[i + 1]) for i in range(6)]
+    return dev, test, blocks
+
+
 def bootstrap(fn, n, B=1000, seed=0):
     r = np.random.default_rng(seed)
     vals = [fn(r.integers(0, n, n)) for _ in range(B)]
@@ -118,6 +155,8 @@ def main():
     ap.add_argument("--data", default=str(ROOT / "data" / "messages.csv"))
     ap.add_argument("--tag", default="real")
     ap.add_argument("--test-frac", type=float, default=0.2)
+    ap.add_argument("--split", choices=["per_class", "global"], default="per_class",
+                    help="per_class: 20%% tin mới nhất CỦA TỪNG LỚP làm tập kiểm tra; global: 20%% mới nhất toàn bộ")
     a = ap.parse_args()
     tag = a.tag
     out_res, out_fig = ROOT / "results", ROOT.parent / "2_bao_cao_nop" / "report" / "figures"
@@ -132,12 +171,12 @@ def main():
         df = df.dropna(subset=["date"])
     df = df.sort_values(["date", "id"]).reset_index(drop=True)
     df["clean"] = df.text.map(normalize)
-    y_all = df.label.map(LABELS.index).to_numpy()
+    dev, test, blocks = split_by_time(df, a.test_frac, a.split)
+    y_dev = dev.label.map(LABELS.index).to_numpy()
+    y_test = test.label.map(LABELS.index).to_numpy()
     n = len(df)
-    n_test = int(round(a.test_frac * n))
-    dev, test = df.iloc[: n - n_test], df.iloc[n - n_test:]
-    y_dev, y_test = y_all[: n - n_test], y_all[n - n_test:]
-    blocks = np.array_split(np.arange(len(dev)), 6)
+    print(f"Chia '{a.split}': {df.grp.nunique()} nội dung khác nhau / {n} bản ghi; "
+          f"bản trùng nằm cùng phía: {not set(dev.grp) & set(test.grp)}")
     print(f"n={n}; dev={len(dev)} ({dev.date.min().date()}..{dev.date.max().date()}); "
           f"test={len(test)} ({test.date.min().date()}..{test.date.max().date()})")
     print("Phân bố nhãn dev:", np.bincount(y_dev, minlength=3), "test:", np.bincount(y_test, minlength=3))
@@ -310,7 +349,10 @@ def main():
     ax[2].set_title("Ma trận nhầm lẫn LR-softmax", fontsize=9)
     fig.tight_layout(); fig.savefig(out_fig / f"D_eval_{tag}.pdf"); plt.close(fig)
 
-    summary = dict(tag=tag, data=str(a.data), n=n, n_dev=len(dev), n_test=len(test),
+    summary = dict(tag=tag, data=str(a.data), n=n, n_unique=int(df.grp.nunique()), split=a.split,
+                   n_dev=len(dev), n_test=len(test), label_counts_all=df.label.value_counts()[LABELS].tolist(),
+                   test_period_by_class={lab: [str(test[test.label == lab].date.min().date()),
+                                               str(test[test.label == lab].date.max().date())] for lab in LABELS},
                    test_period=[str(test.date.min().date()), str(test.date.max().date())],
                    label_counts_test=np.bincount(y_test, minlength=3).tolist(),
                    cost_matrix=COST.tolist(), cv=agg.to_dict("records"), best=best.reset_index().to_dict("records"),

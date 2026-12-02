@@ -82,14 +82,16 @@ def apply_manual_review(df: pd.DataFrame) -> pd.DataFrame:
     for r in rv.itertuples():
         if r.id not in df.index:
             continue
+        # áp cho tin đã soát VÀ mọi bản trùng nguyên văn của nó (khác id) để không sót thông tin cá nhân
+        same = df.index[df.text == df.at[r.id, "text"]]
         if r.find:
-            t = df.at[r.id, "text"]
-            if r.find not in t:
+            if r.find not in df.at[r.id, "text"]:
                 print(f"CẢNH BÁO soát tay: không thấy '{r.find}' trong {r.id}")
                 continue
-            df.at[r.id, "text"] = t.replace(r.find, r.replace)
+            for i in same:
+                df.at[i, "text"] = df.at[i, "text"].replace(r.find, r.replace)
             n_fix += 1
-        df.at[r.id, "needs_review"] = False
+        df.loc[same, "needs_review"] = False
     print(f"Soát tay ({REVIEW.name}): {rv.id.nunique()} tin đã soát, {n_fix} chỗ đã che thêm.")
     return df.reset_index()
 
@@ -173,6 +175,9 @@ def main():
     ap.add_argument("--append", nargs="+", default=[],
                     help="một hoặc nhiều tệp tin nhóm tự thu (.xlsx hoặc .csv; cột id,text,date,source,url,partial,ghi_chu)")
     ap.add_argument("--download-only", action="store_true", help="chỉ tải dữ liệu gốc về, không xử lý")
+    ap.add_argument("--keep-duplicates", action="store_true",
+                    help="giữ cả tin trùng nguyên văn (cùng một tin gửi hàng loạt); train_eval.py luôn xếp các "
+                         "bản trùng vào CÙNG một phía khi chia dữ liệu để không rò rỉ")
     a = ap.parse_args()
 
     if Path(a.src) == SRC:  # chưa có dữ liệu gốc trên máy -> tự tải từ Hugging Face
@@ -183,8 +188,9 @@ def main():
     n0 = len(h)
     h["text"] = h["message"].astype(str).str.replace(r"\[([A-Z_]+)\]", r"<\1>", regex=True).str.strip()
     h = h[h.text.str.len() > 0]
-    h = h.drop_duplicates("text", keep="first")
-    n_dup = n0 - len(h)
+    n_dup = int(h.text.duplicated().sum())
+    if not a.keep_duplicates:
+        h = h.drop_duplicates("text", keep="first")
     res = h.text.map(anonymize)
     df = pd.DataFrame({
         "id": "hf_" + h["message_id"].astype(str),
@@ -221,7 +227,8 @@ def main():
 
     df = apply_manual_review(df)
     df.to_csv(a.out, index=False, encoding="utf-8")
-    print(f"Nguồn: {n0} tin; bỏ {n_dup} tin trùng; còn {len(df)} tin -> {a.out}")
+    print(f"Nguồn: {n0} tin; {n_dup} tin trùng nguyên văn ({'GIỮ LẠI' if a.keep_duplicates else 'đã bỏ'}); "
+          f"còn {len(df)} bản ghi, {df.text.nunique()} nội dung khác nhau -> {a.out}")
     print(f"Thiếu ngày: {int(df.date.isna().sum())}; cần rà soát tay (needs_review): {int(df.needs_review.sum())}")
     print("Nhãn gốc:", df.original_label.value_counts(dropna=False).to_dict())
     print("Nhãn GỢI Ý (chưa phải nhãn cuối):", df.goi_y.value_counts().to_dict())

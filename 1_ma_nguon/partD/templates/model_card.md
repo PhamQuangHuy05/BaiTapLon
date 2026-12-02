@@ -21,7 +21,7 @@
   khác tiếng Việt.
 
 ## 3. Dữ liệu
-- Huấn luyện và kiểm định trên các tin cũ hơn; **kiểm tra trên 20% tin mới nhất** ({{TestPeriod}}) để đo khả
+- Huấn luyện và kiểm định trên các tin cũ hơn; **kiểm tra trên 20% tin mới nhất của từng lớp** ({{TestPeriod}}; bản trùng nguyên văn luôn cùng một phía) để đo khả
   năng chống trôi khái niệm. Chi tiết bộ dữ liệu: `datasheet.md`.
 
 ## 4. Chỉ số (tập kiểm tra, khoảng tin cậy 95% bằng bootstrap)

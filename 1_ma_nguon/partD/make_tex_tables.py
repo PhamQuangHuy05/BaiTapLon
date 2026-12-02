@@ -35,7 +35,7 @@ def ci(v, lo_hi, d=3):
 def tex_escape(s: str) -> str:
     rep = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
            "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
-           "<": r"\textless{}", ">": r"\textgreater{}"}
+           "<": r"\textless{}", ">": r"\textgreater{}", "π": r"$\pi$"}  # pdfLaTeX không có glyph π
     return "".join(rep.get(c, c) for c in s)
 
 
@@ -61,8 +61,11 @@ def main():
         df = pd.read_csv(a.data)
         cnt = df.label.value_counts()
         n = len(df)
-        rows = [f"Tổng số tin (hợp lệ / quảng cáo / lừa đảo) & ${n}$ (${cnt.get('hop_le', 0)}$ / "
+        rows = [f"Tổng số bản ghi (hợp lệ / quảng cáo / lừa đảo) & ${n}$ (${cnt.get('hop_le', 0)}$ / "
                 f"${cnt.get('quang_cao', 0)}$ / ${cnt.get('lua_dao', 0)}$)\\\\\n"]
+        n_dup = int(df["label_from_duplicate"].sum()) if "label_from_duplicate" in df else 0
+        if n_dup:
+            rows.append(f"Bản trùng nguyên văn (nhãn theo tin gốc) & ${n_dup}$; tin khác nhau: ${n - n_dup}$\\\\\n")
         if "source" in df:
             src = ", ".join(f"{tex_escape(k)}: ${v}$" for k, v in df.source.value_counts().items())
             rows.append(f"Theo nguồn & {src}\\\\\n")
@@ -70,11 +73,14 @@ def main():
             rows.append(f"Khoảng thời gian & {tex_escape(str(df.date.min()))} -- {tex_escape(str(df.date.max()))}\\\\\n")
         if kpath.exists():
             K = json.load(open(kpath, encoding="utf-8"))
-            rows += [f"Số tin gán nhãn kép (tỷ lệ) & ${K['n']}$ (${100 * K['n'] / n:.1f}".replace(".", "{,}") + "\\%$)\\\\\n",
+            n_dbl_rec = int(df["double_labeled"].sum()) if "double_labeled" in df else K["n"]
+            pct_u = f"{100 * K['n'] / (n - n_dup):.1f}".replace(".", "{,}")
+            pct_r = f"{100 * n_dbl_rec / n:.1f}".replace(".", "{,}")
+            rows += [f"Gán nhãn kép & ${K['n']}$ tin (${pct_u}\\%$ số tin khác nhau); ${n_dbl_rec}$ bản ghi (${pct_r}\\%$)\\\\\n",
                      f"$p_o$, $p_e$ & {f(K['p_o'])}, {f(K['p_e'])}\\\\\n",
                      f"Cohen's $\\kappa$ (KTC 95\\%) & {ci(K['kappa'], K['ci'])}\\\\\n",
                      f"Số tin phải phân xử & ${K['n_disagree']}$\\\\\n"]
-        (out / "D_kappa.tex").write_text(table("Đại lượng & Giá trị\\\\\\midrule\n" + "".join(rows), "lc",
+        (out / "D_kappa.tex").write_text(table("Đại lượng & Giá trị\\\\\\midrule\n" + "".join(rows), "p{5.4cm}p{7.6cm}",
                                                "Thống kê bộ dữ liệu và mức đồng thuận gán nhãn.", "tab:D-kappa"),
                                          encoding="utf-8")
         written.append("D_kappa.tex")

@@ -126,8 +126,12 @@ def write_tab(df: pd.DataFrame, path: Path, pick=("label",)) -> None:
 def cmd_sample(a):
     df = pd.read_csv(a.inp)
     for d in a.skip:  # bỏ các tin đã nằm trong đợt gán nhãn trước (không ghi đè bài đã gán)
-        done = pd.concat([read_singles(Path(d))[["id"]], read_tab(find_tab(Path(d), "double_A"))[["id"]]])
-        df = df[~df.id.isin(done.id)]
+        done = pd.concat([read_singles(Path(d))[["id", "text"]], read_tab(find_tab(Path(d), "double_A"))[["id", "text"]]])
+        # bỏ cả bản trùng nguyên văn của tin đã gán (khác id, cùng nội dung -> nhãn điền tự động khi merge)
+        df = df[~df.id.isin(done.id) & ~df.text.isin(done.text)]
+    if a.skip_labeled and Path(a.skip_labeled).exists():  # tin đã có nhãn cuối (kể cả bản trùng điền tự động)
+        lab = pd.read_csv(a.skip_labeled)
+        df = df[~df.id.isin(lab.id) & ~df.text.isin(lab.text)]
     if df.empty:
         raise SystemExit("Không còn tin mới để gán nhãn.")
     out = Path(a.outdir)
@@ -216,8 +220,19 @@ def cmd_merge(a):
         dbl.append(dA.index)
     lab = pd.concat(labs)
     lab = lab[~lab.index.duplicated(keep="last")]
-    out = raw.drop(columns=[c for c in ["label"] if c in raw]).join(lab, how="inner")
+    out = raw.drop(columns=[c for c in ["label"] if c in raw]).join(lab, how="left")
     out["double_labeled"] = out.index.isin(pd.Index([]).append(dbl))
+    out["label_from_duplicate"] = False
+    if a.fill_duplicates:  # bản trùng nguyên văn của một tin đã gán -> cùng nhãn (cùng nội dung thì cùng lớp)
+        known = out.dropna(subset=["label"]).drop_duplicates("text").set_index("text").label
+        miss = out.label.isna() & out.text.isin(known.index)
+        out.loc[miss, "label"] = out.loc[miss, "text"].map(known)
+        out.loc[miss, "label_from_duplicate"] = True
+        # bản trùng của tin đã gán kép: nội dung đó đã được hai người gán độc lập
+        dbl_text = set(out.loc[out.double_labeled, "text"])
+        out["double_labeled"] = out.double_labeled | (out.label_from_duplicate & out.text.isin(dbl_text))
+        print(f"Điền nhãn cho {int(miss.sum())} bản trùng nguyên văn từ tin đã gán cùng nội dung.")
+    out = out.dropna(subset=["label"])
     bad = out[~out.label.isin(LABELS)]
     assert bad.empty, f"Còn {len(bad)} tin chưa có nhãn hợp lệ, ví dụ: {bad.index[:5].tolist()}"
     if len(out) < len(raw):
@@ -235,9 +250,12 @@ if __name__ == "__main__":
                    help="thành viên chia nhau phần gán nhãn đơn")
     s.add_argument("--skip", nargs="*", default=[], help="thư mục đợt gán nhãn trước, bỏ các tin đã có")
     s.add_argument("--force", action="store_true", help="cho phép ghi đè tệp gán nhãn đã có")
+    s.add_argument("--skip-labeled", help="bỏ các tin đã có nhãn trong tệp này (vd. data/messages.csv)")
     k = sub.add_parser("kappa"); k.add_argument("files", nargs="+", help="cặp tệp gán kép: A1 B1 [A2 B2 ...]")
     k.add_argument("--results", help="thư mục ghi kappa.json (mặc định: results/)")
     m = sub.add_parser("merge"); m.add_argument("raw"); m.add_argument("dirs", nargs="+")
     m.add_argument("--out", default="data/messages.csv")
+    m.add_argument("--fill-duplicates", action="store_true",
+                   help="gán nhãn cho bản trùng nguyên văn theo tin đã gán cùng nội dung")
     args = ap.parse_args()
     {"sample": cmd_sample, "kappa": cmd_kappa, "merge": cmd_merge}[args.cmd](args)
