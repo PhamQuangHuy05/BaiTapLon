@@ -44,8 +44,8 @@
   các thay đổi (bỏ trùng, che lại, gán lại 3 lớp).
 - **Tuân thủ:** chỉ chép văn bản tin nhắn đã công bố công khai; tôn trọng điều khoản sử dụng, `robots.txt`
   và giới hạn tần suất truy cập của trang nguồn; **không truy cập** đường dẫn nằm trong tin nhắn.
-- **Ẩn danh trước khi lưu:** `1_ma_nguon/partD/anonymize.py`; dữ liệu thô chưa ẩn danh bị xóa ngay sau khi
-  rà soát và không được đưa lên kho Git.
+- **Ẩn danh trước khi lưu:** `1_ma_nguon/partD/anonymize.py`; dữ liệu thô chưa ẩn danh chỉ nằm trên máy người
+  thu thập (`data/raw/`, loại khỏi Git) và không bao giờ được đưa lên kho.
 
 ## 4. Gán nhãn
 - **Hướng dẫn:** `huong_dan_gan_nhan.md` (phiên bản 1.1; bản 1.0 dùng cho đợt gán kép 1) — định nghĩa, dấu hiệu, quy tắc ca khó, ví dụ.

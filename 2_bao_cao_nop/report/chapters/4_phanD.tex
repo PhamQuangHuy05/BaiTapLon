@@ -46,7 +46,8 @@ $\to$ \texttt{<PHONE>}; mã OTP/mã giao dịch sau từ khóa (phải chứa ch
 ``500k'', ``50tr'', ``2 triệu'') $\to$ \texttt{<MONEY>}; họ tên sau danh xưng (anh, chị, ông, bà, \dots)
 $\to$ \texttt{<NAME>}. Do nhận dạng tên riêng bằng luật không hoàn hảo, mọi tin còn chuỗi từ viết hoa
 liên tiếp hoặc còn $\ge6$ chữ số được gắn cờ \texttt{needs\_review} và \textbf{rà soát thủ công} trước khi
-lưu; bản thô bị xóa ngay sau đó. Với bộ nền, 76/2.629 tin bị gắn cờ; phần lớn là địa danh
+lưu; bản thô chưa che chỉ nằm trên máy người thu thập (thư mục \path{data/raw/}, loại khỏi Git), không bao
+giờ đưa lên kho. Với bộ nền, 76/2.629 tin bị gắn cờ; phần lớn là địa danh
 (``Hồ Chí Minh'', ``Hà Nội''), tên người nổi tiếng hoặc chữ viết hoa trong quảng cáo. 10 tin thật sự còn sót
 thông tin cá nhân và được che thêm: họ tên kèm ngày sinh, tên chủ tài khoản nhận tiền, tên người liên hệ,
 địa chỉ nhà, mã vé và phần còn lại của số điện thoại. Các chỗ sửa tay lưu trong \path{data/raw/soat_tay.csv}
