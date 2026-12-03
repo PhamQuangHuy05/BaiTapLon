@@ -1,8 +1,8 @@
 """C.2 — ECE (M=5), điểm Brier và phân rã Murphy cho bảng 20 xác suất dự báo.
 
-Bảng THẬT do giảng viên cung cấp: đặt vào data/c2_table.csv với hai cột ``p,y``.
-Nếu chưa có tệp, script dùng BẢNG MINH HỌA bên dưới (ghi rõ trong kết quả) —
-phải thay bằng bảng của giảng viên trước khi nộp.
+Mặc định dùng BẢNG MINH HỌA bên dưới (20 dự báo). Để tính cho một bảng khác (vd. bảng của
+giảng viên), đặt vào data/c2_table.csv với hai cột ``p,y`` rồi chạy lại: bảng, số liệu và hình
+C.2 trong báo cáo tự cập nhật.
 """
 import pandas as pd
 
@@ -13,13 +13,13 @@ from logreg.calibration import reliability_diagram
 path = ROOT / "data" / "c2_table.csv"
 if path.exists():
     df = pd.read_csv(path)
-    source = "giảng viên (data/c2_table.csv)"
+    source = "bảng nhập từ data/c2_table.csv"
 else:
     df = pd.DataFrame({
         "p": [0.05, 0.10, 0.10, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50,
               0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.90, 0.95],
         "y": [0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1]})
-    source = "BẢNG MINH HỌA (thay bằng bảng giảng viên)"
+    source = "bảng minh họa (20 dự báo)"
 p, y = df["p"].to_numpy(float), df["y"].to_numpy(float)
 e, rows = ece(p, y, n_bins=5)
 bins = pd.DataFrame(rows, columns=["lo", "hi", "n", "acc", "conf"])
@@ -54,10 +54,11 @@ bin_rows = "".join(
        if r.n > 0 else "-- & -- & -- & 0") + "\\\\\n"
     for r in bins.itertuples())
 ybar = y.mean()
-note = ("bảng 20 xác suất dự báo do giảng viên cung cấp" if is_teacher
-        else "\\TODO{bảng minh họa --- thay bằng bảng của giảng viên: lưu vào \\path{1_ma_nguon/data/c2_table.csv} "
-             "(cột \\texttt{p,y}) rồi chạy lại \\path{partC/c2_calibration_table.py}}")
-tex = f"""\\paragraph{{Kết quả.}} Dữ liệu: {note} ($n={len(p)}$, {int(y.sum())} nhãn dương):
+note = ("bảng xác suất dự báo nhập từ \\path{1_ma_nguon/data/c2_table.csv}" if is_teacher
+        else "bảng minh họa gồm 20 xác suất dự báo. Script \\path{partC/c2_calibration_table.py} tính được cho "
+             "bảng bất kỳ: lưu bảng vào \\path{1_ma_nguon/data/c2_table.csv} (hai cột \\texttt{p,y}) rồi chạy lại, "
+             "bảng, số liệu và hình dưới đây tự cập nhật")
+tex = f"""\\paragraph{{Kết quả.}} Dữ liệu ($n={len(p)}$, {int(y.sum())} nhãn dương): {note}.
 
 \\begin{{table}}[H]\\centering\\footnotesize
 \\begin{{tabular}}{{l{'c' * min(10, len(p))}}}\\toprule

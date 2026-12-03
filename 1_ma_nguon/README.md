@@ -66,11 +66,12 @@ ngẫu nhiên; kết quả ngẫu nhiên báo cáo dạng trung bình ± độ l
 Lần chạy đầu huấn luyện lại mô hình cuối đúng như `train_eval.py` (vài giây) và lưu tạm vào
 `results/demo_model.pkl` (không đưa lên git).
 
-## Bài C.2 (bảng của giảng viên)
+## Bài C.2 (tính cho bảng bất kỳ)
 
-Lưu bảng 20 xác suất của giảng viên vào `data/c2_table.csv` (hai cột `p,y`, xem mẫu `data/c2_table_MAU.csv`),
-rồi chạy `python partC/c2_calibration_table.py`: bảng, số liệu và hình C.2 trong báo cáo tự cập nhật
-(`../2_bao_cao_nop/report/generated/C2.tex`). Khi chưa có tệp, script dùng bảng minh họa và báo cáo hiện ô đỏ.
+Báo cáo dùng bảng minh họa 20 dự báo. Để tính cho một bảng khác (ví dụ bảng của giảng viên), lưu vào
+`data/c2_table.csv` (hai cột `p,y`, xem mẫu `data/c2_table_MAU.csv`) rồi chạy
+`python partC/c2_calibration_table.py`: bảng, số liệu và hình C.2 trong báo cáo tự cập nhật
+(`../2_bao_cao_nop/report/generated/C2.tex`).
 
 ## Quy trình dữ liệu Phần D (nhóm tự thực hiện)
 
