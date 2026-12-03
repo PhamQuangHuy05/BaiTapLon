@@ -22,6 +22,8 @@ partD/                 Phần D — pipeline ứng dụng
   labeling.py          tạo mẫu gán nhãn kép, Cohen's kappa (+KTC), phân xử, gộp nhãn
   train_eval.py        TF-IDF; LR-softmax (Phần A) vs Naive Bayes vs SVM; hiệu chuẩn; quyết định
                        theo chi phí; đánh giá trên tin mới nhất; điều chỉnh tỷ lệ lớp
+  demo.py              phân loại một tin nhắn bằng mô hình cuối: che thông tin, xác suất đã hiệu
+                       chuẩn, chi phí kỳ vọng, quyết định Bayes, dấu hiệu chính
   make_demo_data.py    dữ liệu DEMO tổng hợp chỉ để kiểm tra pipeline (KHÔNG dùng làm kết quả)
 data/, results/        dữ liệu và kết quả số
 ```
@@ -51,6 +53,18 @@ Trên **macOS / Linux** chỉ cần một lệnh (tự tạo `.venv` và cài th
 
 Python 3.12; phiên bản thư viện cố định trong `requirements.txt`; mọi script cố định hạt giống
 ngẫu nhiên; kết quả ngẫu nhiên báo cáo dạng trung bình ± độ lệch chuẩn qua 5 hạt giống/5 phần gập.
+
+## Demo: phân loại tin nhắn
+
+```powershell
+.\.venv\Scripts\python.exe partD\demo.py                # gõ tin nhắn, Enter để phân loại, dòng trống để thoát
+.\.venv\Scripts\python.exe partD\demo.py --test 6       # 6 tin ngẫu nhiên của tập kiểm tra, so với nhãn thật
+.\.venv\Scripts\python.exe partD\demo.py --pi 0.02      # điều chỉnh cho tỷ lệ lừa đảo 2% lúc triển khai (B.6)
+.\.venv\Scripts\python.exe partD\demo.py --text "..."   # phân loại một tin
+```
+
+Lần chạy đầu huấn luyện lại mô hình cuối đúng như `train_eval.py` (vài giây) và lưu tạm vào
+`results/demo_model.pkl` (không đưa lên git).
 
 ## Bài C.2 (bảng của giảng viên)
 
