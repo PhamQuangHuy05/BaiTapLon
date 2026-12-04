@@ -5,28 +5,23 @@ trong bài tập lớn này.
 \paragraph{Công cụ.} Claude (Anthropic), bản trả phí, sử dụng qua ứng dụng Claude Code trên máy tính của nhóm.
 Nhóm không sử dụng bản AI miễn phí nào.
 
-\paragraph{Phạm vi sử dụng.} Bảng~\ref{tab:ai} liệt kê từng hạng mục: phần AI hỗ trợ và phần nhóm tự thực hiện
-hoặc kiểm tra lại.
+\paragraph{Phạm vi sử dụng.} AI soạn bản đầu của mã nguồn, chứng minh và văn bản; nhóm rà soát, chạy lại,
+chỉ ra và sửa những chỗ chưa ổn. Phần dữ liệu (thu thập, gán nhãn) và phần trình bày do nhóm tự làm.
+Bảng~\ref{tab:ai} ghi theo từng hạng mục.
 
 \begin{table}[H]\centering\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}}\toprule
-Hạng mục & AI hỗ trợ & Nhóm thực hiện / kiểm tra\\\midrule
-Phần A -- mã nguồn & Soạn bản đầu của thư viện \path{src/logreg} (IRLS, softmax, GLM, hiệu chuẩn) và
-kiểm thử tự động & Chạy lại toàn bộ kiểm thử, đối chiếu với thư viện chuẩn (Bảng~\ref{tab:A-compare}),
-đọc hiểu từng hàm\\
-Phần B -- chứng minh & Soạn bản nháp sáu chứng minh & Kiểm tra từng bước suy luận và giả thiết\\
-Phần C -- bài tập & Soạn script thí nghiệm, bản nháp lời giải tay & Tính lại tay C.1, chạy lại các script,
-đối chiếu số liệu trong báo cáo\\
-Phần D -- công cụ & Soạn mã ẩn danh hóa, chuẩn hóa tiếng Việt, gán nhãn, huấn luyện và đánh giá;
-mẫu phiếu đồng ý, hướng dẫn gán nhãn (bản 1.1 tổng hợp từ các tin bất đồng) & Đọc, chạy lại và kiểm tra
-mã; quyết định cách xử lý dữ liệu (giữ bản trùng, chia theo từng lớp)\\
-Phần D -- dữ liệu & Tìm và đánh giá các bộ dữ liệu công khai; đề xuất cách che cho 76 tin bị gắn cờ;
-chạy che thông tin, tính $\kappa$, gộp nhãn & Tự thu 48 tin; tự gán nhãn toàn bộ tin (gán kép độc lập,
-phân xử); duyệt các chỗ che tay\\
-Phần D -- kết quả & Chạy thí nghiệm, sinh bảng và hình; soạn bản nháp phần thảo luận, điều chỉnh tỷ lệ lớp
-và phân tích lỗi & Đối chiếu số liệu với \path{results/partD_real.json}, đọc lại và chỉnh sửa nhận xét\\
-Báo cáo & Soạn khung và bản nháp văn bản LaTeX & Biên tập, kiểm tra số liệu và nội dung\\
-Kho mã nguồn & Hỗ trợ tổ chức thư mục, tập lệnh tái lập & Quản lý kho GitHub\\\bottomrule
+\begin{tabular}{>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{6.5cm}}\toprule
+Hạng mục & AI soạn & Nhóm rà soát, sửa và tự làm\\\midrule
+Phần A -- mã nguồn & Bản đầu thư viện \path{src/logreg} và kiểm thử & Chạy lại kiểm thử, đối chiếu thư viện
+chuẩn (Bảng~\ref{tab:A-compare}), đọc hiểu từng hàm\\
+Phần B, C & Bản nháp chứng minh, script và lời giải & Kiểm tra từng bước suy luận; tính lại tay C.1; đối
+chiếu số liệu\\
+Phần D -- mã nguồn & Bản đầu mã che thông tin, chuẩn hóa, gán nhãn, huấn luyện, đánh giá, demo & Chạy lại,
+kiểm tra; quyết định cách xử lý dữ liệu (giữ bản trùng, chia theo từng lớp)\\
+Phần D -- dữ liệu & Tìm bộ dữ liệu công khai; chạy che thông tin, tính $\kappa$ & Tự thu 48 tin (có phiếu
+đồng ý); tự gán nhãn toàn bộ (gán kép độc lập, phân xử); soát tay chỗ che; xem lại nhãn tin bất động sản\\
+Báo cáo, slide & Bản nháp văn bản LaTeX và slide & Biên tập, kiểm tra số liệu và nội dung; tự thuyết trình,
+chạy demo và quay video\\\bottomrule
 \end{tabular}
 \caption{Phạm vi sử dụng AI tạo sinh và phần việc của nhóm.}\label{tab:ai}
 \end{table}
